@@ -1,13 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 /**
- * The `already_running` guard and its expiry.
- *
- * The scheduled-task registry is mocked down to one task whose promise the test
- * controls, so "a run that never settles" is literal: the first run's task
- * returns a promise nothing resolves. The clock is faked (Date only) so a run's
- * age is set, not waited for.
- */
+The `already_running` guard and its expiry.
+
+The scheduled-task registry is mocked down to one task whose promise the test
+controls, so "a run that never settles" is literal: the first run's task
+returns a promise nothing resolves. The clock is faked (Date only) so a run's
+age is set, not waited for.
+*/
 const { handle } = vi.hoisted(() => ({ handle: vi.fn() }));
 
 vi.mock('../../apps/background/src/scheduled/TaskRegistry', async () => {

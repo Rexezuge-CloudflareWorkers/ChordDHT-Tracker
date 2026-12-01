@@ -23,7 +23,7 @@ describe('ChordDHTTrackerWorker.scheduled', () => {
     const worker = new ChordDHTTrackerWorker();
     const waitUntil = vi.fn();
     const ctx = { waitUntil } as unknown as ExecutionContext;
-    const event = { cron: '0 * * * *', scheduledTime: 1_700_000_000_000, noRetry: () => undefined } as ScheduledController;
+    const event = { cron: '0 * * * *', scheduledTime: 1_700_000_000_000, noRetry: () => {} } as ScheduledController;
 
     await worker.scheduled(event, env, ctx);
     expect(idFromName).toHaveBeenCalledWith('global');
@@ -43,11 +43,11 @@ describe('ChordDHTTrackerWorker.scheduled', () => {
       throw new Error('boom');
     });
     const worker = new ChordDHTTrackerWorker();
-    const waitUntil = vi.fn((p: Promise<unknown>) => p.catch(() => undefined));
+    const waitUntil = vi.fn((p: Promise<unknown>) => p.catch(() => {}));
     const ctx = { waitUntil } as unknown as ExecutionContext;
-    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     try {
-      const event = { cron: '0 * * * *', scheduledTime: 1, noRetry: () => undefined } as ScheduledController;
+      const event = { cron: '0 * * * *', scheduledTime: 1, noRetry: () => {} } as ScheduledController;
       await worker.scheduled(event, env, ctx);
       await flushWaitUntil();
       expect(errorSpy).toHaveBeenCalled();

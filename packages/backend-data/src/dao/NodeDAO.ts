@@ -106,9 +106,8 @@ class NodeDAO extends BaseDAO {
   }
 
   public async evictOverLimit(maxNodes: number): Promise<void> {
-    let count: number;
     const row = await this.first<CountRow>(COUNT_ALL_SQL);
-    count = row?.count ?? 0;
+    const count = row?.count ?? 0;
     if (count <= maxNodes) return;
     await this.run(EVICT_OLDEST_ANCHORS_SQL, [count - maxNodes]);
   }

@@ -4,7 +4,9 @@ import { LoginModal } from '../../apps/web/src/components/LoginModal';
 import { TrackerContext } from '../../apps/web/src/contexts/TrackerContext';
 import { spaI18n } from '../../apps/web/src/i18n';
 
-function mount(login = vi.fn(), onClose = vi.fn()) {
+function mount() {
+  const login = vi.fn();
+  const onClose = vi.fn();
   render(
     <TrackerContext.Provider value={{ isAdmin: false, login, logout: vi.fn() }}>
       <LoginModal onClose={onClose} />
@@ -19,9 +21,7 @@ function submit(password: string): void {
 }
 
 function answer(status: number, body: unknown): void {
-  vi.stubGlobal('fetch', () =>
-    Promise.resolve(new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })),
-  );
+  vi.stubGlobal('fetch', () => Promise.resolve(Response.json(body, { status, headers: { 'Content-Type': 'application/json' } })));
 }
 
 beforeAll(async () => {

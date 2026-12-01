@@ -1,7 +1,6 @@
 import { createLogger, AbstractScheduledTask } from '@rexezuge/runtime';
 import type { ExecutionContextLike, ScheduledControllerLike, TaskRunSummary } from '@rexezuge/runtime';
 import { createRequestScope, Tokens } from '@chord-dht-tracker/backend-services/composition';
-import type { RequestScopeEnv } from '@chord-dht-tracker/backend-services/composition';
 
 /**
 Hourly stale-node cleanup, resolved through the service composition root.
@@ -21,7 +20,7 @@ class StaleNodeCleanupTask extends AbstractScheduledTask<Env> {
     env: Env,
     _ctx: ExecutionContextLike,
   ): Promise<TaskRunSummary> {
-    const scope = createRequestScope(env as unknown as RequestScopeEnv);
+    const scope = createRequestScope(env);
     const summary = await scope.get(Tokens.MaintenanceService).runCleanup(event.scheduledTime);
     createLogger('StaleNodeCleanupTask', 'chord-dht-tracker', env).info(
       `deleted ${summary.deletedAnchors.toString()} anchors, ${summary.deletedVnodes.toString()} vnodes, ${summary.orphanVnodes.toString()} orphans`,

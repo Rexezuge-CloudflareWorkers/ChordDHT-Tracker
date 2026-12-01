@@ -7,8 +7,8 @@ import { okStmt } from '../dao/helpers';
 const NODE_A = 'a'.repeat(40);
 const NODE_B = 'b'.repeat(40);
 
-function bindArgs(stmt: D1PreparedStatement, call = 0): unknown[] {
-  return ((stmt.bind as unknown as ReturnType<typeof vi.fn>).mock.calls as unknown[][])[call];
+function bindArgs(stmt: D1PreparedStatement): unknown[] {
+  return ((stmt.bind as unknown as ReturnType<typeof vi.fn>).mock.calls as unknown[][])[0];
 }
 
 beforeEach(() => {
@@ -34,7 +34,7 @@ describe('GET /tracker/nodes/seeds query handling', () => {
 
       expect(res.status).toBe(200);
       const args = bindArgs(seedsStmt);
-      expect(args[args.length - 1]).toBe(expected);
+      expect(args.at(-1)).toBe(expected);
     }
   });
 
@@ -104,6 +104,6 @@ describe('GET /tracker/nodes/seeds query handling', () => {
 
     expect(res.status).toBe(200);
     const args = bindArgs(seedsStmt);
-    expect(args[args.length - 1]).toBe(5);
+    expect(args.at(-1)).toBe(5);
   });
 });

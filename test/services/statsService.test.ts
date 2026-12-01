@@ -41,7 +41,7 @@ const vnodeRow = {
 function setup(vars: Record<string, string> = {}) {
   const nodeDAO = { statsAnchors: vi.fn().mockResolvedValue(null) };
   const vnodeDAO = { statsVnodes: vi.fn().mockResolvedValue(null) };
-  const metaDAO = { ensureStartedAt: vi.fn().mockResolvedValue(new Date(NOW_MS - 7200_000).toISOString()) };
+  const metaDAO = { ensureStartedAt: vi.fn().mockResolvedValue(new Date(NOW_MS - 7_200_000).toISOString()) };
   const config = AppConfiguration.fromEnv({ STALE_THRESHOLD_SECONDS: '600', ...vars });
   const service = new StatsService({ DB: {} } as unknown as ServiceEnv, {
     nodeDAO: () => Promise.resolve(nodeDAO as unknown as NodeDAO),
@@ -81,7 +81,7 @@ describe('StatsService', () => {
 
     await service.getStats(new Date(NOW_MS));
 
-    expect(nodeDAO.statsAnchors).toHaveBeenCalledWith(new Date(NOW_MS - 300_000).toISOString(), Math.floor(NOW_MS / 1000) + 30 * 86400);
+    expect(nodeDAO.statsAnchors).toHaveBeenCalledWith(new Date(NOW_MS - 300_000).toISOString(), Math.floor(NOW_MS / 1000) + 30 * 86_400);
     expect(vnodeDAO.statsVnodes).toHaveBeenCalledWith(Math.floor(NOW_MS / 1000) - 300);
   });
 

@@ -114,7 +114,7 @@ describe('NodeDAO writes', () => {
     expect(changes).toBe(1);
     expect(prepareCalls(db)[0][0]).toContain('UPDATE nodes SET');
     const args = bindCalls(stmt)[0];
-    expect(args[args.length - 1]).toBe(ANCHOR);
+    expect(args.at(-1)).toBe(ANCHOR);
   });
 
   it('deleteAnchor returns affected rows', async () => {

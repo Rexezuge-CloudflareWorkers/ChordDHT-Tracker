@@ -20,7 +20,7 @@ const anchorRow = {
   report_count: 10,
 } as unknown as TrackerNodeRecord;
 
-function setup(vars: Record<string, string> = {}) {
+function setup() {
   const nodeDAO = {
     registerAnchor: vi.fn().mockResolvedValue(undefined),
     countAll: vi.fn().mockResolvedValue(1),
@@ -67,7 +67,6 @@ function setup(vars: Record<string, string> = {}) {
     MAX_NODES: '1000',
     STALE_THRESHOLD_SECONDS: '600',
     MAX_VNODES_PER_ANCHOR: '8',
-    ...vars,
   });
   const service = new NodeService(
     { DB: {} },
@@ -123,13 +122,13 @@ describe('NodeService registration', () => {
   it('stores the verified certificate for anchor registration', async () => {
     const { service, certService, nodeDAO } = setup();
     certService.getCAPublicKey.mockResolvedValue({} as CryptoKey);
-    const verified = { node_id: ANCHOR, public_key: 'anchor-pub', expires_at: 1999999999 };
+    const verified = { node_id: ANCHOR, public_key: 'anchor-pub', expires_at: 1_999_999_999 };
     certService.verifyCertificate.mockResolvedValue(verified);
 
     await service.registerAnchorOrVnode({ node_id: ANCHOR, uri: URI, certificate: { version: 1 } });
 
     expect(nodeDAO.registerAnchor).toHaveBeenCalledWith(
-      expect.objectContaining({ certJson: JSON.stringify(verified), certExpiresAt: 1999999999 }),
+      expect.objectContaining({ certJson: JSON.stringify(verified), certExpiresAt: 1_999_999_999 }),
     );
   });
 
@@ -354,7 +353,7 @@ describe('NodeService heartbeats', () => {
 describe('NodeService heartbeat CRL piggyback', () => {
   const CRL_JSON = JSON.stringify({
     version: 3,
-    updated_at: 1780000000,
+    updated_at: 1_780_000_000,
     revoked_node_ids: ['c'.repeat(40)],
     signature: 'sig',
   });

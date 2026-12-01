@@ -46,7 +46,7 @@ describe('CrlService reads', () => {
 describe('CrlService uploads', () => {
   const validInput = {
     version: 3,
-    updated_at: 1780000000,
+    updated_at: 1_780_000_000,
     revoked_node_ids: ['a'.repeat(40), 'b'.repeat(40)],
     signature: 'sig',
   };
@@ -57,8 +57,11 @@ describe('CrlService uploads', () => {
     const result = await service.upload({ ...validInput });
 
     expect(result).toEqual({ updated: true, version: 3, revoked_count: 2 });
-    expect(certService.verifyCRL).toHaveBeenCalledWith(expect.objectContaining({ version: 3, updated_at: 1780000000 }), expect.anything());
-    expect(crlDAO.insert).toHaveBeenCalledWith(3, 1780000000, JSON.stringify({ ...validInput }));
+    expect(certService.verifyCRL).toHaveBeenCalledWith(
+      expect.objectContaining({ version: 3, updated_at: 1_780_000_000 }),
+      expect.anything(),
+    );
+    expect(crlDAO.insert).toHaveBeenCalledWith(3, 1_780_000_000, JSON.stringify({ ...validInput }));
   });
 
   it('rejects malformed CRL bodies', async () => {

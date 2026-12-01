@@ -13,8 +13,8 @@ const logicalRow = {
   anchor_id: ANCHOR,
   vnode_index: 1,
   status: 'ACTIVE',
-  last_seen: 1780000000,
-  joined_at: 1780000000,
+  last_seen: 1_780_000_000,
+  joined_at: 1_780_000_000,
   report_count: 3,
   successor_id: OTHER_VNODE,
   predecessor_id: ANCHOR,
@@ -56,7 +56,7 @@ describe('VNodeDAO writes', () => {
     const db = createD1(stmt);
     const dao = new VNodeDAO(db);
 
-    await dao.upsert({ vnodeId: VNODE, anchorId: ANCHOR, vnodeIndex: 2, proofJson: '{"i":2}', nowUnix: 1780000000 });
+    await dao.upsert({ vnodeId: VNODE, anchorId: ANCHOR, vnodeIndex: 2, proofJson: '{"i":2}', nowUnix: 1_780_000_000 });
 
     expect(prepareCalls(db)[0][0]).toContain('INSERT INTO vnodes');
     const args = bindCalls(stmt)[0];
@@ -87,12 +87,12 @@ describe('VNodeDAO writes', () => {
     const db = createD1(stmt);
     const dao = new VNodeDAO(db);
 
-    const changes = await dao.heartbeatDirect(VNODE, { status: 'ACTIVE' }, 1780000000);
+    const changes = await dao.heartbeatDirect(VNODE, { status: 'ACTIVE' }, 1_780_000_000);
 
     expect(changes).toBe(1);
     expect(prepareCalls(db)[0][0]).toContain('UPDATE vnodes SET');
     const args = bindCalls(stmt)[0];
-    expect(args[args.length - 1]).toBe(VNODE);
+    expect(args.at(-1)).toBe(VNODE);
   });
 });
 
@@ -189,8 +189,8 @@ describe('VNodeDAO reads', () => {
     const db = createD1(stmt);
     const dao = new VNodeDAO(db);
 
-    await expect(dao.statsVnodes(1780000000)).resolves.toEqual(summary);
-    expect(bindCalls(stmt)[0]).toEqual([1780000000]);
+    await expect(dao.statsVnodes(1_780_000_000)).resolves.toEqual(summary);
+    expect(bindCalls(stmt)[0]).toEqual([1_780_000_000]);
   });
 
   it('maps D1 failures to DatabaseError', async () => {
@@ -218,7 +218,7 @@ describe('VNodeDAO batched heartbeats', () => {
         { vnode_id: OTHER_VNODE, status: 'ACTIVE' },
         { vnode_id: 'not-an-id', status: 'ACTIVE' },
       ],
-      1780000000,
+      1_780_000_000,
     );
 
     expect(result.updated).toBe(1);
@@ -235,7 +235,7 @@ describe('VNodeDAO batched heartbeats', () => {
     const db = createD1(okStmt({ allResults: [{ vnode_id: VNODE }] }), okStmt({ changes: 0 }));
     const dao = new VNodeDAO(db);
 
-    const result = await dao.heartbeatBatched(ANCHOR, [{ vnode_id: VNODE }], 1780000000);
+    const result = await dao.heartbeatBatched(ANCHOR, [{ vnode_id: VNODE }], 1_780_000_000);
 
     expect(result).toEqual({ updated: 0, errors: [{ vnode_id: VNODE, code: 'UNKNOWN_VNODE' }] });
   });
@@ -247,9 +247,9 @@ describe('VNodeDAO stale cleanup', () => {
     const db = createD1(stmt);
     const dao = new VNodeDAO(db);
 
-    await expect(dao.deleteStale(1780000000)).resolves.toBe(3);
+    await expect(dao.deleteStale(1_780_000_000)).resolves.toBe(3);
     expect(prepareCalls(db)[0][0]).toContain('DELETE FROM vnodes');
-    expect(bindCalls(stmt)[0]).toEqual([1780000000]);
+    expect(bindCalls(stmt)[0]).toEqual([1_780_000_000]);
   });
 
   it('deleteOrphans removes vnodes without anchors', async () => {

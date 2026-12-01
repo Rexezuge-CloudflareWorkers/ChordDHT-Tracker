@@ -3,10 +3,10 @@ import react from '@vitejs/plugin-react';
 import { defineWebViteConfig } from '@rexezuge/tooling/vite';
 
 /**
- * The SPA build. The plugin list, the dev proxy and the step that embeds the built shell in the API Worker
- * (`SERVE_SPA_FROM_WORKER`) come from `@rexezuge/tooling`; `root` and `distIndex` are URLs so the factory resolves
- * them against this file rather than the package's cwd.
- */
+The SPA build. The plugin list, the dev proxy and the step that embeds the built shell in the API Worker
+(`SERVE_SPA_FROM_WORKER`) come from `@rexezuge/tooling`; `root` and `distIndex` are URLs so the factory resolves
+them against this file rather than the package's cwd.
+*/
 const config = defineWebViteConfig({
   plugins: [react(), tailwindcss()],
   proxy: {

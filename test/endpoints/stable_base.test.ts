@@ -123,7 +123,7 @@ describe('GET /tracker/stable_base', () => {
   it('reports degraded stable base when configured members are stale or missing', async () => {
     const uris = ['https://anchor-a.example.com', 'https://anchor-b.example.com'];
     const ids = await Promise.all(uris.map((uri) => hashURI(uri)));
-    const stale = new Date(Date.now() - 3600_000).toISOString();
+    const stale = new Date(Date.now() - 3_600_000).toISOString();
     const db = createD1(
       createStmt({
         allResults: [{ node_id: ids[0], uri: uris[0], status: 'ACTIVE', last_seen: stale }],

@@ -13,7 +13,7 @@ const ID_B = 'b'.repeat(40);
 const NOW_MS = new Date('2026-06-01T00:00:00.000Z').getTime();
 const NOW_ISO = new Date(NOW_MS).toISOString();
 const FRESH = NOW_ISO;
-const STALE = new Date(NOW_MS - 3600_000).toISOString();
+const STALE = new Date(NOW_MS - 3_600_000).toISOString();
 
 function setup(vars: Record<string, string> = {}) {
   const nodeDAO = { stableBaseLookup: vi.fn().mockResolvedValue([]) };

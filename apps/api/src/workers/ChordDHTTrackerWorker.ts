@@ -46,8 +46,8 @@ class ChordDHTTrackerWorker extends AbstractEntrypointWorker {
           verify: async (c) => ((await scopeFor(c.env).get(Tokens.AuthService).isAdmin(c.req.raw)) ? { keyId: 'admin' } : null),
         }),
       },
-      routes: (_app, { hono, registerContract }) => {
-        registerContract(trackerContract, {
+      routes: (_app, raw) => {
+        raw.registerContract(trackerContract, {
           health: (_input, c) => health(c.env),
           stats: (_input, c) => stats(c.env),
           registerNode: ({ body }, c) => registerNode(c.env, body),
@@ -66,7 +66,7 @@ class ChordDHTTrackerWorker extends AbstractEntrypointWorker {
         });
 
         // The embedded SPA shell, only when the Worker is the SPA host. An unmatched API path is a JSON 404, never HTML.
-        hono.get('*', (c) => {
+        raw.hono.get('*', (c) => {
           const path = new URL(c.req.url).pathname;
           const serveSpa = AppConfiguration.fromEnv(c.env).isServeSpaFromWorker();
           return serveSpa && !path.startsWith('/tracker/') ? c.html(SPA_HTML) : c.notFound();

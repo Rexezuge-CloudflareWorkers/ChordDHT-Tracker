@@ -1,13 +1,12 @@
 import type { TrackerNode } from '@chord-dht-tracker/contracts';
 import type { PublicTrackerNodeRecord, TrackerNodeRecord } from '@chord-dht-tracker/shared';
 import { createRequestScope } from '@chord-dht-tracker/backend-services/composition';
-import type { RequestScopeEnv } from '@chord-dht-tracker/backend-services/composition';
 
 /**
 The per-request service scope for a handler. The Worker's `Env` carries every binding the scope needs.
 */
 function scopeFor(env: Env): ReturnType<typeof createRequestScope> {
-  return createRequestScope(env as unknown as RequestScopeEnv);
+  return createRequestScope(env);
 }
 
 /**

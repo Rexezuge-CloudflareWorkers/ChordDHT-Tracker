@@ -36,7 +36,7 @@
     { "name": "web", "dir": "apps/web", "mayImport": ["contracts"], "browser": true },
   ],
   "quality": {
-    // The repo's current floor (vitest.config.mts), never lowered.
-    "coverage": { "lines": 89.5, "branches": 76.5, "functions": 90.5, "statements": 88.5 },
+    // The unit suite's floor (vitest.config.mts), raised from 89.5 / 76.5 / 90.5 / 88.5 to the measured level and never lowered.
+    "coverage": { "lines": 96, "branches": 90, "functions": 94, "statements": 96 },
   },
 }

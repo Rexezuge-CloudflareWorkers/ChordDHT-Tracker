@@ -1,15 +1,23 @@
 import { vi } from 'vitest';
 
 export interface StmtConfig {
-  /** Number of rows affected, returned by .run() */
+  /**
+  Number of rows affected, returned by .run()
+  */
   changes?: number;
-  /** Value returned by .first<T>() */
+  /**
+  Value returned by .first<T>()
+  */
   firstResult?: unknown;
-  /** Array returned by .all<T>() */
+  /**
+  Array returned by .all<T>()
+  */
   allResults?: unknown[];
 }
 
-/** Creates a single mock prepared statement that can be chained with .bind(). */
+/**
+Creates a single mock prepared statement that can be chained with .bind().
+*/
 export function createStmt(config: StmtConfig = {}) {
   const stmt = {
     bind: vi.fn().mockReturnThis(),
@@ -21,9 +29,9 @@ export function createStmt(config: StmtConfig = {}) {
 }
 
 /**
- * Creates a mock D1Database whose prepare() returns each provided statement
- * in sequence (via mockReturnValueOnce), then falls back to a default empty stmt.
- */
+Creates a mock D1Database whose prepare() returns each provided statement
+in sequence (via mockReturnValueOnce), then falls back to a default empty stmt.
+*/
 export function createD1(...stmts: ReturnType<typeof createStmt>[]): D1Database {
   const mockPrepare = vi.fn();
   for (const stmt of stmts) {

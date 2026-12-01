@@ -42,10 +42,10 @@ describe('CrlDAO', () => {
     const db = createD1(stmt);
     const dao = new CrlDAO(db);
 
-    await dao.insert(3, 1780000000, '{"version":3}');
+    await dao.insert(3, 1_780_000_000, '{"version":3}');
 
     expect(prepareCalls(db)[0][0]).toContain('INSERT INTO crl');
-    expect(bindCalls(stmt)[0]).toEqual([3, 1780000000, '{"version":3}']);
+    expect(bindCalls(stmt)[0]).toEqual([3, 1_780_000_000, '{"version":3}']);
   });
 
   it('maps D1 failures to DatabaseError', async () => {

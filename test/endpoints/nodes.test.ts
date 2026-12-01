@@ -258,8 +258,8 @@ describe('GET /tracker/nodes/seeds', () => {
     // Default threshold is 600s: cutoff must be older than the 300s quiet
     // interval ago, within the request window.
     expect(cutoff).toBeLessThanOrEqual(before - 300_000);
-    expect(cutoff).toBeGreaterThanOrEqual(after - 600_000 - 5_000);
-    expect(cutoff).toBeLessThanOrEqual(before - 600_000 + 5_000);
+    expect(cutoff).toBeGreaterThanOrEqual(after - 600_000 - 5000);
+    expect(cutoff).toBeLessThanOrEqual(before - 600_000 + 5000);
   });
 });
 
@@ -308,8 +308,8 @@ describe('GET /tracker/nodes', () => {
       anchor_id: VALID_NODE_ID,
       vnode_index: 1,
       status: 'ACTIVE',
-      last_seen: 1780000000,
-      joined_at: 1780000000,
+      last_seen: 1_780_000_000,
+      joined_at: 1_780_000_000,
       report_count: 3,
       successor_id: 'c'.repeat(40),
       predecessor_id: VALID_NODE_ID,

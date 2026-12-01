@@ -10,7 +10,10 @@ const URI = 'https://cert-node.example.com';
 function b64url(bytes: Uint8Array): string {
   let binary = '';
   for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return btoa(binary)
+    .replaceAll('+', '-')
+    .replaceAll('/', '_')
+    .replace(/={1,2}$/, '');
 }
 
 async function generateCA() {
@@ -88,6 +91,7 @@ describe('CertService URI helpers', () => {
   it('hashURI matches SHA-1 of the normalized URI', async () => {
     const { service } = serviceWithCA(null);
 
+    // eslint-disable-next-line sonarjs/hashing -- SHA-1 is the Chord ring identifier hash (protocol compat), not a security digest.
     const expected = createHash('sha1').update('https://example.com').digest('hex');
     await expect(service.hashURI('https://Example.COM/')).resolves.toBe(expected);
   });
@@ -198,9 +202,9 @@ describe('CertService CRL verification', () => {
     const caKey = (await service.getCAPublicKey())!;
     const revoked = ['b'.repeat(40), 'a'.repeat(40)];
 
-    const msg = service.crlSignedMessage(2, 1780000000, revoked);
+    const msg = service.crlSignedMessage(2, 1_780_000_000, revoked);
     const sig = b64url(new Uint8Array(await crypto.subtle.sign({ name: 'Ed25519' }, keypair.privateKey, msg)));
-    const crl = { version: 2, updated_at: 1780000000, revoked_node_ids: revoked, signature: sig };
+    const crl = { version: 2, updated_at: 1_780_000_000, revoked_node_ids: revoked, signature: sig };
 
     await expect(service.verifyCRL(crl, caKey)).resolves.toBe(true);
     await expect(service.verifyCRL({ ...crl, revoked_node_ids: ['c'.repeat(40)] }, caKey)).resolves.toBe(false);

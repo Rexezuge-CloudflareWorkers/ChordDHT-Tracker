@@ -252,7 +252,7 @@ describe('POST /tracker/nodes/:node_id/heartbeat', () => {
   it('inlines the CRL when the client crl_version is stale', async () => {
     const crlJson = JSON.stringify({
       version: 2,
-      updated_at: 1780000000,
+      updated_at: 1_780_000_000,
       revoked_node_ids: [],
       signature: 'sig',
     });

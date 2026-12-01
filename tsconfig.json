@@ -4,5 +4,5 @@
     "target": "ES2021",
     "lib": ["ES2021", "DOM"]
   },
-  "include": ["worker-configuration.d.ts", "vitest.config.mts", "functions/**/*.ts"]
+  "include": ["worker-configuration.d.ts", "vitest.config.mts", "vitest.web.config.mts", "functions/**/*.ts"]
 }

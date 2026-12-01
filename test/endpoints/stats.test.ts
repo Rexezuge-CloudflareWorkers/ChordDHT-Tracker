@@ -5,7 +5,7 @@ import { createEnv } from '../mocks/env';
 
 describe('GET /tracker/stats', () => {
   it('returns all required fields with correct types', async () => {
-    const startedAt = new Date(Date.now() - 7200_000).toISOString(); // 2 hours ago
+    const startedAt = new Date(Date.now() - 7_200_000).toISOString(); // 2 hours ago
     const vnodeOldestJoinedAt = Math.floor(new Date('2026-05-27T12:00:00.000Z').getTime() / 1000);
     const vnodeNewestJoinedAt = Math.floor(new Date('2026-05-28T08:00:00.000Z').getTime() / 1000);
 
@@ -93,21 +93,21 @@ describe('GET /tracker/stats', () => {
     expect(body.anchor_nodes.isolated_nodes).toBe(1);
     expect(body.anchor_nodes.leaving_nodes).toBe(0);
     expect(body.anchor_nodes.stale_nodes).toBe(1);
-    expect(body.anchor_nodes.avg_finger_table_coverage).toBe(0.8);
+    expect(body.anchor_nodes.avg_finger_table_coverage).toBeCloseTo(0.8, 10);
     expect(body.anchor_nodes.expiring_cert_nodes).toBe(2);
     expect(body.anchor_nodes.active_maintenance_nodes).toBe(1);
-    expect(body.anchor_nodes.avg_cache_hit_rate).toBe(0.75);
+    expect(body.anchor_nodes.avg_cache_hit_rate).toBeCloseTo(0.75, 10);
     expect(body.vnodes.total_nodes).toBe(8);
     expect(body.vnodes.active_nodes).toBe(6);
     expect(body.vnodes.isolated_nodes).toBe(1);
     expect(body.vnodes.leaving_nodes).toBe(1);
     expect(body.vnodes.stale_nodes).toBe(2);
-    expect(body.vnodes.avg_finger_table_coverage).toBe(0.7);
+    expect(body.vnodes.avg_finger_table_coverage).toBeCloseTo(0.7, 10);
     expect(body.vnodes.oldest_node_joined_at).toBe('2026-05-27T12:00:00.000Z');
     expect(body.vnodes.newest_node_joined_at).toBe('2026-05-28T08:00:00.000Z');
     expect(body.vnodes.expiring_cert_nodes).toBe(0);
     expect(body.vnodes.active_maintenance_nodes).toBe(3);
-    expect(body.vnodes.avg_cache_hit_rate).toBe(0.6);
+    expect(body.vnodes.avg_cache_hit_rate).toBeCloseTo(0.6, 10);
     expect(body.tracker_uptime_seconds).toBeGreaterThanOrEqual(7199);
     expect(new Date(body.stats_generated_at).toISOString()).toBe(body.stats_generated_at);
   });

@@ -25,14 +25,14 @@ describe('error envelope (kit taxonomy)', () => {
   it('never exposes the message of a 5xx', () => {
     const response = new InternalServerError('secret table name').toErrorResponse();
     expect(response.status).toBe(500);
-    expect(response.body.Exception.Message).not.toContain('secret');
+    expect(response.body.Exception?.Message).not.toContain('secret');
   });
 
   it('keeps the retryable flag on DatabaseError and hides its message', () => {
     const retryable = new DatabaseError('locked', true);
     expect(retryable.retryable).toBe(true);
     expect(retryable.type).toBe('DatabaseError');
-    expect(retryable.toErrorResponse().body.Exception.Message).not.toContain('locked');
+    expect(retryable.toErrorResponse().body.Exception?.Message).not.toContain('locked');
     expect(new DatabaseError().retryable).toBe(false);
   });
 
@@ -40,6 +40,6 @@ describe('error envelope (kit taxonomy)', () => {
     const normalized = ServiceError.from(new TypeError('boom'));
     expect(normalized.status).toBe(500);
     expect(normalized.type).toBe('InternalError');
-    expect(normalized.toErrorResponse().body.Exception.Message).not.toContain('boom');
+    expect(normalized.toErrorResponse().body.Exception?.Message).not.toContain('boom');
   });
 });

@@ -9,7 +9,10 @@ const encoder = new TextEncoder();
 function b64url(bytes: Uint8Array): string {
   let binary = '';
   for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return btoa(binary)
+    .replaceAll('+', '-')
+    .replaceAll('/', '_')
+    .replace(/={1,2}$/, '');
 }
 
 async function generateCA() {
@@ -18,8 +21,10 @@ async function generateCA() {
   return { keypair, publicB64: b64url(raw) };
 }
 
-async function signCRL(privateKey: CryptoKey, version: number, updatedAt: number, revokedIds: string[]): Promise<string> {
-  const msg = `chord-crl-v1\nversion=${version}\nupdated_at=${updatedAt}\nrevoked_node_ids=${[...revokedIds].sort().join(',')}`;
+const UPDATED_AT = 1_780_000_000;
+
+async function signCRL(privateKey: CryptoKey, version: number, revokedIds: string[]): Promise<string> {
+  const msg = `chord-crl-v1\nversion=${version}\nupdated_at=${UPDATED_AT}\nrevoked_node_ids=${[...revokedIds].sort().join(',')}`;
   const sig = new Uint8Array(await crypto.subtle.sign({ name: 'Ed25519' }, privateKey, encoder.encode(msg)));
   return b64url(sig);
 }
@@ -114,7 +119,7 @@ describe('POST /tracker/crl', () => {
     const { keypair, publicB64 } = await generateCA();
     const other = await generateCA();
     const revoked = ['a'.repeat(40)];
-    const signature = await signCRL(other.keypair.privateKey, 2, 1780000000, revoked);
+    const signature = await signCRL(other.keypair.privateKey, 2, revoked);
     const db = createD1();
     void keypair;
 
@@ -123,7 +128,7 @@ describe('POST /tracker/crl', () => {
       new Request('http://localhost/tracker/crl', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ version: 2, updated_at: 1780000000, revoked_node_ids: revoked, signature }),
+        body: JSON.stringify({ version: 2, updated_at: UPDATED_AT, revoked_node_ids: revoked, signature }),
       }),
       envWithCA(db, publicB64),
       {} as ExecutionContext,
@@ -137,7 +142,7 @@ describe('POST /tracker/crl', () => {
   it('returns 409 when the version is not newer', async () => {
     const { keypair, publicB64 } = await generateCA();
     const revoked: string[] = [];
-    const signature = await signCRL(keypair.privateKey, 5, 1780000000, revoked);
+    const signature = await signCRL(keypair.privateKey, 5, revoked);
     const db = createD1(createStmt({ firstResult: { version: 5 } }));
 
     const worker = new ChordDHTTrackerWorker();
@@ -145,7 +150,7 @@ describe('POST /tracker/crl', () => {
       new Request('http://localhost/tracker/crl', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ version: 5, updated_at: 1780000000, revoked_node_ids: revoked, signature }),
+        body: JSON.stringify({ version: 5, updated_at: UPDATED_AT, revoked_node_ids: revoked, signature }),
       }),
       envWithCA(db, publicB64),
       {} as ExecutionContext,
@@ -157,7 +162,7 @@ describe('POST /tracker/crl', () => {
   it('stores a valid CRL and returns the summary', async () => {
     const { keypair, publicB64 } = await generateCA();
     const revoked = ['b'.repeat(40), 'a'.repeat(40)];
-    const signature = await signCRL(keypair.privateKey, 3, 1780000000, revoked);
+    const signature = await signCRL(keypair.privateKey, 3, revoked);
     const insertStmt = okStmt();
     const db = createD1(createStmt({ firstResult: null }), insertStmt);
 
@@ -166,7 +171,7 @@ describe('POST /tracker/crl', () => {
       new Request('http://localhost/tracker/crl', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ version: 3, updated_at: 1780000000, revoked_node_ids: revoked, signature }),
+        body: JSON.stringify({ version: 3, updated_at: UPDATED_AT, revoked_node_ids: revoked, signature }),
       }),
       envWithCA(db, publicB64),
       {} as ExecutionContext,
@@ -177,7 +182,7 @@ describe('POST /tracker/crl', () => {
     expect(body).toEqual({ updated: true, version: 3, revoked_count: 2 });
     const bindArgs = (insertStmt.bind as unknown as ReturnType<typeof vi.fn>).mock.calls[0] as unknown[];
     expect(bindArgs[0]).toBe(3);
-    expect(bindArgs[1]).toBe(1780000000);
+    expect(bindArgs[1]).toBe(UPDATED_AT);
     expect(JSON.parse(bindArgs[2] as string)).toMatchObject({ version: 3, revoked_node_ids: revoked });
   });
 });

@@ -21,7 +21,7 @@ describe('StaleCleanupWorker', () => {
     const notFound = await worker.fetch(new Request('http://internal/other', { method: 'POST' }));
     expect(notFound.status).toBe(404);
 
-    const wrongMethod = await worker.fetch(new Request('http://internal/run', { method: 'GET' }));
+    const wrongMethod = await worker.fetch(new Request('http://internal/run'));
     expect(wrongMethod.status).toBe(405);
   });
 
