@@ -1,5 +1,5 @@
-# ChordDHT-Tracker — Backend Runtime (DI + Config)
+# ChordDHT-Tracker — Backend Runtime (Config)
 
 Scope: `packages/backend-runtime/**`. Parent index: `../../AGENTS.md`.
 
-`di/` (`Container` Factory + Singleton: `bind`/`bindValue`/`get`/`resolve`/`createChild`; `createServiceContext(env, overrides?)` → `{ env, logger, clock }`), `config/` (`ConfigurationDefaults.ts` defaults, `ConfigurationManager` static facade with `tracker`/`vnodePolicy`/`stableBase` groups, `AppConfiguration` injectable view, `EnvParser`, `ServiceEnv`), `base/` (`AbstractEntrypointWorker`, `AbstractDurableObjectWorker`), `constants/do/` (`Hostnames.ts`). Depends only on `@chord-dht-tracker/shared`. Add new env vars in `ConfigurationDefaults.ts` (+ manager getter + `AppConfiguration` method), not inline.
+`config/` holds `ConfigurationDefaults.ts` (defaults), `AppConfiguration` (extends the kit's `AppConfiguration`; one method per setting, read through the kit's `EnvParser`) and `ServiceEnv`. The DI container, env parser and worker bases are `@rexezuge/runtime`'s (`Container`, `Token`, `AbstractEntrypointWorker`, `CronTasksDurableObject`). Depends only on `@chord-dht-tracker/shared` and the kit. Add new env vars in `ConfigurationDefaults.ts` (+ an `AppConfiguration` method), not inline.
