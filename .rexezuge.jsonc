@@ -12,8 +12,8 @@
   },
   "layers": [
     { "name": "shared", "dir": "packages/shared", "mayImport": [] },
-    // The wire contracts the API and the SPA share: zod schemas and @rexezuge/contracts only.
-    { "name": "contracts", "dir": "packages/contracts", "mayImport": [] },
+    // The wire contracts the API and the SPA share: zod schemas, the shared request schemas and @rexezuge/contracts only.
+    { "name": "contracts", "dir": "packages/contracts", "mayImport": ["shared"] },
     { "name": "backend-runtime", "dir": "packages/backend-runtime", "mayImport": ["shared"] },
     { "name": "backend-data", "dir": "packages/backend-data", "mayImport": ["shared"] },
     {

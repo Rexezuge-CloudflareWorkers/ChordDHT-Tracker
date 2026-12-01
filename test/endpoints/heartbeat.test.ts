@@ -41,7 +41,7 @@ describe('POST /tracker/nodes/:node_id/heartbeat', () => {
     const db = createD1(createStmt({ changes: 1 }));
     const worker = new ChordDHTTrackerWorker();
     const res = await worker.fetch(
-      new Request(HEARTBEAT_URL, { method: 'POST' }),
+      new Request(HEARTBEAT_URL, { method: 'POST', headers: { 'Content-Length': '0' } }),
       createEnv(db),
       {} as ExecutionContext,
     );
@@ -98,7 +98,7 @@ describe('POST /tracker/nodes/:node_id/heartbeat', () => {
     const db = createD1();
     const worker = new ChordDHTTrackerWorker();
     const res = await worker.fetch(
-      new Request('http://localhost/tracker/nodes/not-a-valid-id/heartbeat', { method: 'POST' }),
+      new Request('http://localhost/tracker/nodes/not-a-valid-id/heartbeat', { method: 'POST', headers: { 'Content-Length': '0' } }),
       createEnv(db),
       {} as ExecutionContext,
     );
@@ -112,7 +112,7 @@ describe('POST /tracker/nodes/:node_id/heartbeat', () => {
     const db = createD1();
     const worker = new ChordDHTTrackerWorker();
     const res = await worker.fetch(
-      new Request(HEARTBEAT_URL, { method: 'POST' }),
+      new Request(HEARTBEAT_URL, { method: 'POST', headers: { 'Content-Length': '0' } }),
       createEnv(db, false),
       {} as ExecutionContext,
     );

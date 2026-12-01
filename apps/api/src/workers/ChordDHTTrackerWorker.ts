@@ -1,92 +1,87 @@
-import { Hono } from 'hono';
-import { fromHono, HonoOpenAPIRouterType } from 'chanfana';
+import { isD1DailyLimitError, openSession, readBookmark, withBookmark } from '@rexezuge/d1';
+import { apiKeyAuth, createApiApp } from '@rexezuge/http/hono';
+import type { ApiApp } from '@rexezuge/http/hono';
 import { AbstractEntrypointWorker } from '@rexezuge/runtime';
 import { AppConfiguration } from '@chord-dht-tracker/backend-runtime/config';
-import { openSession, readBookmark, withBookmark } from '@rexezuge/d1';
-import {
-  HealthGetRoute,
-  StatsGetRoute,
-  NodesGetRoute,
-  NodesPostRoute,
-  NodesSeedsGetRoute,
-  NodeGetRoute,
-  NodeDeleteRoute,
-  NodeHeartbeatPostRoute,
-  CRLGetRoute,
-  CRLPostRoute,
-  AdminVerifyGetRoute,
-  RegionsGetRoute,
-  GeoGetRoute,
-  PolicyGetRoute,
-  StableBaseGetRoute,
-} from '@/endpoints';
+import { Tokens } from '@chord-dht-tracker/backend-services/composition';
+import { trackerContract } from '@chord-dht-tracker/contracts';
+import { getCrl, uploadCrl } from '@/handlers/crl';
+import { deleteNode, getNode, heartbeat, listNodes, listSeeds, registerNode } from '@/handlers/nodes';
+import { scopeFor } from '@/handlers/support';
+import { geo, health, policy, regions, stableBase, stats } from '@/handlers/tracker';
 import { SPA_HTML } from '@/generated/spa-shell';
 
-type AppRouter = HonoOpenAPIRouterType<{
-  Bindings: Env;
-}>;
+/**
+The deployed Worker: the tracker HTTP API, the optionally embedded SPA shell, and the cron entry that forwards to the
+`CRON_TASKS` Durable Object.
 
+`createApiApp` owns the middleware order (request id and logger, security headers, hardening, D1 bookmarks, auth,
+routes) and the error envelope. What is this repository's is below.
+
+**Security model.** There is no cookie and no Cloudflare Access surface here, so nothing is ambient:
+- DHT nodes are non-browser clients. They call `/tracker/*` with no credentials; registration may carry a CA-signed
+  certificate that the service verifies, and a CRL upload is accepted only with a valid CA signature.
+- The dashboard unlocks full node data with `Authorization: Bearer <ADMIN_SECRET>` (constant-time compared in
+  `AuthService`). `/tracker/admin/*` is fail-closed through `apiKeyAuth`; the list and detail endpoints are public and
+  mask every field but `node_id` unless the header is valid.
+- Every response under `/tracker/` is `Cache-Control: no-store`.
+- The kit guards apply to `/tracker/*`: methods, a 1 MiB body ceiling and JSON-only mutations (415 otherwise). The origin
+  guard keeps its default `/user/*` scope, which this Worker does not serve: a bearer header is not sent by a
+  cross-site form, so there is no CSRF to defend and the nodes send no `Origin`.
+- CORS is off, so browsers can only call the tracker from its own origin (the Pages proxy forwards `/tracker/*`).
+*/
 class ChordDHTTrackerWorker extends AbstractEntrypointWorker {
-  protected readonly app: AppRouter;
+  protected readonly app: ApiApp<Env>;
 
   constructor() {
     super();
-    const app: Hono<{ Bindings: Env }> = new Hono<{ Bindings: Env }>();
+    this.app = createApiApp<Env>({
+      sensitivePaths: ['/tracker/'],
+      hardening: { contentType: { paths: ['/tracker/*'] } },
+      d1: { binding: 'DB', bookmarks: { openSession, readBookmark, withBookmark }, paths: ['/tracker/*'] },
+      errors: { dailyLimit: isD1DailyLimitError },
+      docs: { info: { title: 'Chord DHT Tracker API', version: '1' } },
+      auth: {
+        '/tracker/admin/*': apiKeyAuth<Env>({
+          verify: async (c) => ((await scopeFor(c.env).get(Tokens.AuthService).isAdmin(c.req.raw)) ? { keyId: 'admin' } : null),
+        }),
+      },
+      routes: (_app, { hono, registerContract }) => {
+        registerContract(trackerContract, {
+          health: (_input, c) => health(c.env),
+          stats: (_input, c) => stats(c.env),
+          registerNode: ({ body }, c) => registerNode(c.env, body),
+          listSeeds: ({ query }, c) => listSeeds(c.env, query),
+          listNodes: ({ query }, c) => listNodes(c.env, c.req.raw, query),
+          getNode: ({ params }, c) => getNode(c.env, c.req.raw, params.node_id),
+          deleteNode: ({ params }, c) => deleteNode(c.env, params.node_id),
+          heartbeat: ({ params, body }, c) => heartbeat(c.env, params.node_id, body),
+          getCrl: (_input, c) => getCrl(c.env),
+          uploadCrl: ({ body }, c) => uploadCrl(c.env, body),
+          adminVerify: () => ({ admin: true }),
+          regions: (_input, c) => regions(c.env),
+          geo: (_input, c) => geo(c.req.raw),
+          policy: (_input, c) => policy(c.env),
+          stableBase: (_input, c) => stableBase(c.env),
+        });
 
-    const openapi: AppRouter = fromHono(app, {
-      docs_url: '/docs',
-      openapi_url: '/openapi.json',
+        // The embedded SPA shell, only when the Worker is the SPA host. An unmatched API path is a JSON 404, never HTML.
+        hono.get('*', (c) => {
+          const path = new URL(c.req.url).pathname;
+          const serveSpa = AppConfiguration.fromEnv(c.env).isServeSpaFromWorker();
+          return serveSpa && !path.startsWith('/tracker/') ? c.html(SPA_HTML) : c.notFound();
+        });
+      },
     });
-
-    this.registerTrackerRoutes(openapi);
-
-    app.get('*', (c) => {
-      return AppConfiguration.fromEnv(c.env).isServeSpaFromWorker() ? c.html(SPA_HTML) : c.notFound();
-    });
-
-    this.app = openapi;
   }
 
-  private registerTrackerRoutes(openapi: AppRouter): void {
-    openapi.get('/tracker/health', HealthGetRoute);
-    openapi.get('/tracker/stats', StatsGetRoute);
-    openapi.post('/tracker/nodes', NodesPostRoute);
-    openapi.get('/tracker/nodes/seeds', NodesSeedsGetRoute);
-    openapi.get('/tracker/nodes', NodesGetRoute);
-    openapi.get('/tracker/nodes/:node_id', NodeGetRoute);
-    openapi.delete('/tracker/nodes/:node_id', NodeDeleteRoute);
-    openapi.post('/tracker/nodes/:node_id/heartbeat', NodeHeartbeatPostRoute);
-    openapi.get('/tracker/crl', CRLGetRoute);
-    openapi.post('/tracker/crl', CRLPostRoute);
-    openapi.get('/tracker/admin/verify', AdminVerifyGetRoute);
-    openapi.get('/tracker/regions', RegionsGetRoute);
-    openapi.get('/tracker/geo', GeoGetRoute);
-    openapi.get('/tracker/policy', PolicyGetRoute);
-    openapi.get('/tracker/stable_base', StableBaseGetRoute);
-  }
-
-  protected async onRequest(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
-    const path: string = new URL(request.url).pathname;
-    if (!ChordDHTTrackerWorker.shouldUseD1Session(path, env)) {
-      return this.app.fetch(request, env, ctx);
-    }
-
-    const session = openSession(env.DB, readBookmark(request));
-    const response: Response = await this.app.fetch(request, { ...env, DB: session }, ctx);
-    return withBookmark(response, session);
+  protected onRequest(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+    return Promise.resolve(this.app.fetch(request, env, ctx));
   }
 
   // The kit forwards every cron tick to the `global` instance of this namespace.
   protected override cronTasksNamespace(env: Env): DurableObjectNamespace {
     return env.CRON_TASKS;
-  }
-
-  private static shouldUseD1Session(path: string, env: Env): boolean {
-    if (!path.startsWith('/tracker/')) {
-      return false;
-    }
-    const database = (env as { DB?: { withSession?: unknown } }).DB;
-    return typeof database?.withSession === 'function';
   }
 }
 

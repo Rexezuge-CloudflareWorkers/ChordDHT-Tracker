@@ -86,7 +86,11 @@ describe('POST /tracker/crl', () => {
     const db = createD1();
     const worker = new ChordDHTTrackerWorker();
     const res = await worker.fetch(
-      new Request('http://localhost/tracker/crl', { method: 'POST', body: 'not json' }),
+      new Request('http://localhost/tracker/crl', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: 'not json',
+      }),
       envWithCA(db, publicB64),
       {} as ExecutionContext,
     );

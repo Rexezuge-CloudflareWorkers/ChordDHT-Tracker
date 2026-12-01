@@ -311,6 +311,9 @@ importers:
 
   packages/contracts:
     dependencies:
+      '@chord-dht-tracker/shared':
+        specifier: workspace:*
+        version: link:../shared
       '@rexezuge/contracts':
         specifier: 'catalog:'
         version: 1.23.0(zod@4.6.7)
