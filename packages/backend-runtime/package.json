@@ -19,7 +19,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@chord-dht-tracker/shared": "workspace:*"
+    "@chord-dht-tracker/shared": "workspace:*",
+    "@rexezuge/runtime": "catalog:"
   },
   "devDependencies": {
     "@types/node": "26.6.6",

@@ -7,12 +7,17 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@chord-dht-tracker/background": "workspace:*",
     "@chord-dht-tracker/backend-data": "workspace:*",
     "@chord-dht-tracker/backend-errors": "workspace:*",
     "@chord-dht-tracker/backend-runtime": "workspace:*",
     "@chord-dht-tracker/backend-services": "workspace:*",
+    "@chord-dht-tracker/background": "workspace:*",
+    "@chord-dht-tracker/contracts": "workspace:*",
     "@chord-dht-tracker/shared": "workspace:*",
+    "@rexezuge/contracts": "catalog:",
+    "@rexezuge/errors": "catalog:",
+    "@rexezuge/http": "catalog:",
+    "@rexezuge/runtime": "catalog:",
     "chanfana": "3.7.0",
     "hono": "^4.13.21",
     "zod": "4.6.7"

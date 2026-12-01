@@ -30,7 +30,9 @@
     "@chord-dht-tracker/backend-data": "workspace:*",
     "@chord-dht-tracker/backend-errors": "workspace:*",
     "@chord-dht-tracker/backend-runtime": "workspace:*",
-    "@chord-dht-tracker/shared": "workspace:*"
+    "@chord-dht-tracker/shared": "workspace:*",
+    "@rexezuge/errors": "catalog:",
+    "@rexezuge/runtime": "catalog:"
   },
   "devDependencies": {
     "@types/node": "26.6.6",

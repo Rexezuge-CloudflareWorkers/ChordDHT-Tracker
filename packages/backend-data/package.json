@@ -20,7 +20,9 @@
   },
   "dependencies": {
     "@chord-dht-tracker/backend-errors": "workspace:*",
-    "@chord-dht-tracker/shared": "workspace:*"
+    "@chord-dht-tracker/shared": "workspace:*",
+    "@rexezuge/d1": "catalog:",
+    "@rexezuge/errors": "catalog:"
   },
   "devDependencies": {
     "@types/node": "26.6.6",
