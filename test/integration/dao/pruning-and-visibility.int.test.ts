@@ -50,7 +50,7 @@ describe('stale pruning via the CRON_TASKS DO', () => {
   it('rejects unknown DO paths and non-POST runs', async () => {
     const stub = testEnv.CRON_TASKS.get(testEnv.CRON_TASKS.idFromName('prune-int'));
     expect((await stub.fetch(new Request('http://internal/other', { method: 'POST' }))).status).toBe(404);
-    expect((await stub.fetch(new Request('http://internal/run', { method: 'GET' }))).status).toBe(405);
+    expect((await stub.fetch(new Request('http://internal/run'))).status).toBe(405);
   });
 
   it('deletes stale anchors and vnodes but keeps the fresh node', async () => {

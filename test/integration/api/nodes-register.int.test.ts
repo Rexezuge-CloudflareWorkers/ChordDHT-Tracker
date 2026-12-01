@@ -62,14 +62,14 @@ describe('POST /tracker/nodes', () => {
     });
     const vnodeIds = [await deriveVNodeID(anchorId, 0), await deriveVNodeID(anchorId, 1)];
     const vnodes = [];
-    for (let index = 0; index < vnodeIds.length; index += 1) {
+    for (const [index, vnodeId] of vnodeIds.entries()) {
       vnodes.push({
-        vnode_id: vnodeIds[index],
+        vnode_id: vnodeId,
         index,
         proof: await makeVNodeProof({
           anchorPrivateKey: anchorKeys.privateKey,
           anchorPublicKeyB64Std: anchorPubB64Std,
-          vnode_id: vnodeIds[index]!,
+          vnode_id: vnodeId!,
           anchor_id: anchorId,
           index,
           issuedAt: now - 60,

@@ -19,7 +19,7 @@ interface StableBaseBody {
   degraded: boolean;
   emergency: boolean;
   emergency_threshold: number;
-  members: { node_id: string; uri: string; registered: boolean; live: boolean }[];
+  members: { node_id: string; uri: string; registered: boolean; live: boolean; status: string | null; last_seen: string | null }[];
 }
 
 let testEnv: IntegrationEnv;

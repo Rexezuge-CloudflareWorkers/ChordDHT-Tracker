@@ -1,0 +1,13 @@
+{
+  "extends": "../../apps/api/tsconfig.json",
+  "compilerOptions": {
+    "types": ["@cloudflare/vitest-pool-workers", "node"]
+  },
+  "include": [
+    "**/*.ts",
+    "**/*.mts",
+    "../../node_modules/@cloudflare/vitest-pool-workers/types/cloudflare-test.d.ts",
+    "../../apps/api/src/**/*.ts",
+    "../../worker-configuration.d.ts"
+  ]
+}

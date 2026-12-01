@@ -9,8 +9,8 @@ import { applyMigrations } from './migrations';
 interface IntegrationEnv {
   DB: D1Database;
   CRON_TASKS: DurableObjectNamespace;
-  ADMIN_SECRET: { get(): Promise<string | null> };
-  CA_PUBLIC_KEY_BASE64: { get(): Promise<string | null> };
+  ADMIN_SECRET: SecretsStoreSecret;
+  CA_PUBLIC_KEY_BASE64: SecretsStoreSecret;
 }
 
 interface CertificateShape {
@@ -95,7 +95,10 @@ async function registerNode(
 function bytesToB64Url(bytes: Uint8Array): string {
   let binary = '';
   for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return btoa(binary)
+    .replaceAll('+', '-')
+    .replaceAll('/', '_')
+    .replace(/={1,2}$/, '');
 }
 
 function bytesToB64Std(bytes: Uint8Array): string {
@@ -105,10 +108,9 @@ function bytesToB64Std(bytes: Uint8Array): string {
 }
 
 async function sha1Hex(text: string): Promise<string> {
+  // eslint-disable-next-line sonarjs/hashing -- SHA-1 is the Chord ring identifier hash (protocol compat), not a security digest.
   const digest = new Uint8Array(await crypto.subtle.digest('SHA-1', new TextEncoder().encode(text)));
-  return Array.from(digest)
-    .map((byte) => byte.toString(16).padStart(2, '0'))
-    .join('');
+  return Array.from(digest, (byte) => byte.toString(16).padStart(2, '0')).join('');
 }
 
 // uriNodeId derives the canonical node_id for a URI: SHA-1 of the normalized

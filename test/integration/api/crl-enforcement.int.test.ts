@@ -37,7 +37,7 @@ describe('CRL revocation lifecycle', () => {
   });
 
   it('documents the revocation-enforcement gap: a revoked node can still register', async () => {
-    // TODO: enforce CRL revocation at registration and heartbeat. The tracker
+    // TODO(security): enforce CRL revocation at registration and heartbeat. The tracker
     // stores and serves CRLs but never checks membership on the write path,
     // so this test locks the current (permissive) behavior. When enforcement
     // lands, flip these assertions to expect rejection.
