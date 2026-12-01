@@ -26,6 +26,7 @@ pids
 
 # Coverage
 coverage
+coverage-spa
 *.lcov
 .nyc_output
 

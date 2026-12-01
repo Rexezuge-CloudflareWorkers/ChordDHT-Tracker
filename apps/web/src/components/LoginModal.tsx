@@ -18,15 +18,20 @@ export function LoginModal({ onClose }: Props) {
     e.preventDefault();
     setLoading(true);
     setError(null);
-    const ok = await verifyAdmin(password);
-    setLoading(false);
-    if (ok) {
-      setPassword('');
-      login(password);
-      onClose();
-    } else {
-      setError(t('login.invalidPassword'));
-      setPassword('');
+    try {
+      if (await verifyAdmin(password)) {
+        setPassword('');
+        login(password);
+        onClose();
+      } else {
+        setError(t('login.invalidPassword'));
+        setPassword('');
+      }
+    } catch {
+      // The tracker could not be asked: that is not a wrong password, and the typed one stays.
+      setError(t('login.unavailable'));
+    } finally {
+      setLoading(false);
     }
   };
 

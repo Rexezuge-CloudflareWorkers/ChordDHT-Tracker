@@ -152,6 +152,10 @@ const CrlUploadResponseSchema = z.object({ updated: z.boolean(), version: z.numb
 const AdminVerifyResponseSchema = z.object({ admin: z.boolean() });
 
 type TrackerNode = z.output<typeof TrackerNodeSchema>;
+type NodesResponse = z.output<typeof NodesResponseSchema>;
+type RegionsResponse = z.output<typeof RegionsResponseSchema>;
+type StatsResponse = z.output<typeof StatsResponseSchema>;
+type StatsSummary = z.output<typeof StatsSummarySchema>;
 
 export {
   AdminVerifyResponseSchema,
@@ -172,4 +176,4 @@ export {
   TrackerNodeSchema,
   VNodeEntryResponseSchema,
 };
-export type { TrackerNode };
+export type { NodesResponse, RegionsResponse, StatsResponse, StatsSummary, TrackerNode };

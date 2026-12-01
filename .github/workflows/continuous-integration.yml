@@ -16,3 +16,6 @@ jobs:
       contents: write
       pull-requests: write
     uses: Rexezuge-CloudflareWorkers/SDK/.github/workflows/worker-ci.yml@v1
+    with:
+      # The dashboard's locale bundles: key, placeholder and empty-value parity, and unused-key advisories.
+      locales-args: --base en --call-sites apps/web/src

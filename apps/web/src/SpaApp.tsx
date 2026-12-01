@@ -8,7 +8,7 @@ import { RingVisualization } from './components/RingVisualization';
 import { NodeTable } from './components/NodeTable';
 import { NodeDetailPanel } from './components/NodeDetailPanel';
 import { LoginModal } from './components/LoginModal';
-import { LanguageSelector } from './components/shared/LanguageSelector';
+import { LanguagePicker } from './components/LanguagePicker';
 import { REFRESH_INTERVAL_MS } from './constants';
 
 export default function SpaApp() {
@@ -88,7 +88,7 @@ export default function SpaApp() {
             </p>
           </div>
           <div className="flex items-center gap-2">
-            <LanguageSelector />
+            <LanguagePicker />
             {isAdmin ? (
               <button
                 onClick={handleLogout}

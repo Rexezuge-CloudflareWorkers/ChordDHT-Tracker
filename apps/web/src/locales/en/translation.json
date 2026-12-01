@@ -32,11 +32,10 @@
     "submit": "Log in",
     "verifying": "Verifying…",
     "cancel": "Cancel",
-    "invalidPassword": "Invalid password"
+    "invalidPassword": "Invalid password",
+    "unavailable": "The tracker could not be reached. Try again."
   },
   "language": {
-    "label": "Language",
-    "english": "English",
-    "german": "Deutsch"
+    "label": "Language"
   }
 }
