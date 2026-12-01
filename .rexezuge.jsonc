@@ -1,0 +1,42 @@
+{
+  "$schema": "./node_modules/@rexezuge/tooling/schema/manifest.schema.json",
+  "name": "chord-dht-tracker",
+  "scope": "@chord-dht-tracker",
+  "features": {
+    // The management SPA ships as Worker assets, embedded as the SPA shell for SERVE_SPA_FROM_WORKER, and as a Pages project.
+    "web": { "pages": true, "spaShell": true },
+    "d1": { "binding": "DB", "database": "chord-dht-tracker-db", "migrationsDir": "migrations" },
+    "background": true,
+    // The binding class keeps its original name: renaming a Durable Object class needs a rename migration.
+    "durableObjects": ["StaleCleanupWorker"],
+  },
+  "layers": [
+    { "name": "shared", "dir": "packages/shared", "mayImport": [] },
+    // The wire contracts the API and the SPA share: zod schemas and @rexezuge/contracts only.
+    { "name": "contracts", "dir": "packages/contracts", "mayImport": [] },
+    { "name": "backend-runtime", "dir": "packages/backend-runtime", "mayImport": ["shared"] },
+    { "name": "backend-data", "dir": "packages/backend-data", "mayImport": ["shared"] },
+    {
+      "name": "backend-services",
+      "dir": "packages/backend-services",
+      "mayImport": ["shared", "backend-runtime", "backend-data"],
+    },
+    {
+      "name": "background",
+      "dir": "apps/background",
+      "mayImport": ["shared", "backend-runtime", "backend-data", "backend-services"],
+    },
+    {
+      "name": "api",
+      "dir": "apps/api",
+      "mayImport": ["shared", "backend-runtime", "backend-services", "background", "contracts"],
+      "typeOnly": ["backend-data"],
+      "http": true,
+    },
+    { "name": "web", "dir": "apps/web", "mayImport": ["contracts"], "browser": true },
+  ],
+  "quality": {
+    // The repo's current floor (vitest.config.mts), never lowered.
+    "coverage": { "lines": 89.5, "branches": 76.5, "functions": 90.5, "statements": 88.5 },
+  },
+}

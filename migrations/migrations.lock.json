@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "migrations": [
+    {
+      "name": "0001_initial.sql",
+      "sha256": "70daf2fc4dac8395d6d10f5e74aa0c734ba2e50d305e66e3a813378b6fe38411"
+    },
+    {
+      "name": "0002_auth.sql",
+      "sha256": "207690451ac0e7a92242b12ede5ed0f1dc95d040e8e42f58e2aebe7d78a5385b"
+    },
+    {
+      "name": "0003_region.sql",
+      "sha256": "df1441c527700db1ffd56d7c629a1d21bf79baadd04b10b061ada7095c9ed0a0"
+    },
+    {
+      "name": "0004_successor_list_capacity.sql",
+      "sha256": "24b90f0f9a774b7b0deaa8de6bfd4a9c3464bc344d1afed140a19a13470e1b1d"
+    },
+    {
+      "name": "0005_v3_metrics.sql",
+      "sha256": "ec27689133fb1728be62088c5fe61b3693da4b9fbbae9f9e4315cf4a756d1d26"
+    },
+    {
+      "name": "0006_ring_topology_data.sql",
+      "sha256": "8f070fd6aeead3bdaa0f36d0ebe5e8bf5e978954b139b8d7705feff39c2bcc97"
+    },
+    {
+      "name": "0007_vnodes.sql",
+      "sha256": "f12fec04535b91fe882ba477f31bb33db0032419ff0f15ab61ca78c49574fdf1"
+    },
+    {
+      "name": "0008_vnode_topology_data.sql",
+      "sha256": "6df62dc0acad25bb04e92e017bc86998b8bb3aded800ad0d089571e5615cbc1c"
+    }
+  ]
+}

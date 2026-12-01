@@ -3,18 +3,29 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "postinstall": "node scripts/ensure-spa-shell-stub.mjs && pnpm run typegen",
+    "postinstall": "rexezuge spa-shell ensure && pnpm run typegen",
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck && tsc --noEmit -p tsconfig.json",
+    "checks": "pnpm run checks:fast && pnpm run test:coverage && pnpm run test:integration",
+    "checks:fast": "pnpm run typecheck && pnpm run lint && pnpm run format:check && pnpm run check:god-files && pnpm run validate:migrations && pnpm run verify:spa-shell",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:integration": "vitest run --config test/integration/vitest.config.mts",
     "test:coverage:integration": "vitest run --coverage --config test/integration/vitest.config.mts",
+    "check:god-files": "rexezuge god-files --fail-on-hard",
+    "validate:migrations": "rexezuge migrations verify",
+    "migrations:lock": "rexezuge migrations lock",
+    "verify:spa-shell": "rexezuge spa-shell verify",
     "lint": "eslint --fix --quiet .",
+    "lint:check": "eslint --quiet .",
     "prettier": "prettier --write .",
-    "checks": "pnpm -r typecheck && pnpm run lint && pnpm run test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "dev": "wrangler dev --config apps/api/wrangler.template.jsonc",
-    "deploy": "pnpm run build && wrangler deploy",
+    "prepare-config": "rexezuge prepare-wrangler",
+    "init-secrets": "rexezuge init-secrets",
+    "deploy:dry-run": "pnpm run prepare-config && wrangler deploy --dry-run",
+    "deploy": "pnpm run build && pnpm run prepare-config && wrangler deploy",
     "typegen": "wrangler types --config ./apps/api/wrangler.template.jsonc --env-interface CloudflareEnv",
     "migrate:local": "wrangler d1 migrations apply chord-dht-tracker-db --local --config apps/api/wrangler.template.jsonc",
     "migrate:remote": "wrangler d1 migrations apply chord-dht-tracker-db --remote"
@@ -51,5 +62,6 @@
     "wrangler": "^4.164.0",
     "zod": "4.6.7"
   },
-  "packageManager": "pnpm@11.2.2"
+  "packageManager": "pnpm@11.2.2",
+  "prettier": "@rexezuge/tooling/prettier"
 }
