@@ -2,11 +2,6 @@ import { z } from 'zod';
 import { TRACKER_MAX_VNODES_PER_ANCHOR } from '../constants/Tracker';
 import { CertificateSchema, HttpsUriSchema, NodeIdSchema, VNodeProofSchema, nonEmptyStringSchema } from './common';
 
-interface RequestInputSchema {
-  body?: z.ZodType;
-  query?: z.ZodType;
-}
-
 const VNodeHeartbeatBodySchema = z.object({
   vnode_id: NodeIdSchema,
   status: z.string().max(64).optional(),
@@ -93,30 +88,11 @@ const CrlUploadBodySchema = z.object({
   signature: z.string().min(1, 'signature is required.'),
 });
 
-const RequestInputSchemas: Record<string, RequestInputSchema> = {
-  'POST /tracker/nodes': { body: RegisterNodeBodySchema },
-  'POST /tracker/nodes/:node_id/heartbeat': { body: HeartbeatBodySchema },
-  'POST /tracker/crl': { body: CrlUploadBodySchema },
-  'GET /tracker/nodes': { query: NodeListQuerySchema },
-  'GET /tracker/nodes/seeds': { query: SeedNodesQuerySchema },
-  'GET /tracker/health': {},
-  'GET /tracker/stats': {},
-  'GET /tracker/policy': {},
-  'GET /tracker/stable_base': {},
-  'GET /tracker/nodes/:node_id': {},
-  'DELETE /tracker/nodes/:node_id': {},
-  'GET /tracker/crl': {},
-  'GET /tracker/regions': {},
-  'GET /tracker/admin/verify': {},
-};
-
 export {
   CrlUploadBodySchema,
   HeartbeatBodySchema,
   NodeListQuerySchema,
   RegisterNodeBodySchema,
-  RequestInputSchemas,
   SeedNodesQuerySchema,
   VNodeHeartbeatBodySchema,
 };
-export type { RequestInputSchema };

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { NodeDAO } from '@chord-dht-tracker/backend-data/dao';
-import { DatabaseError } from '@chord-dht-tracker/backend-errors';
+import { DatabaseError } from '@rexezuge/errors';
 import { createD1 } from '../mocks/d1';
 import { okStmt } from './helpers';
 
@@ -114,7 +114,7 @@ describe('NodeDAO writes', () => {
     expect(changes).toBe(1);
     expect(prepareCalls(db)[0][0]).toContain('UPDATE nodes SET');
     const args = bindCalls(stmt)[0];
-    expect(args[args.length - 1]).toBe(ANCHOR);
+    expect(args.at(-1)).toBe(ANCHOR);
   });
 
   it('deleteAnchor returns affected rows', async () => {
@@ -239,7 +239,14 @@ describe('NodeDAO listing and aggregates', () => {
 
   it('regionCounts maps rows to a region record', async () => {
     const dao = new NodeDAO(
-      createD1(okStmt({ allResults: [{ region: 'iad', count: 2 }, { region: 'lhr', count: 1 }] })),
+      createD1(
+        okStmt({
+          allResults: [
+            { region: 'iad', count: 2 },
+            { region: 'lhr', count: 1 },
+          ],
+        }),
+      ),
     );
 
     await expect(dao.regionCounts()).resolves.toEqual({ iad: 2, lhr: 1 });

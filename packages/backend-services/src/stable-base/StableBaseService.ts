@@ -1,6 +1,6 @@
 import { NodeDAO } from '@chord-dht-tracker/backend-data/dao';
-import type { D1Queryable } from '@chord-dht-tracker/backend-data/utils';
-import { InternalServerError } from '@chord-dht-tracker/backend-errors';
+import type { D1Queryable } from '@rexezuge/d1';
+import { InternalServerError } from '@rexezuge/errors';
 import { AppConfiguration } from '@chord-dht-tracker/backend-runtime/config';
 import type { ServiceEnv } from '@chord-dht-tracker/backend-runtime/config';
 import type { CertService } from '../auth/CertService';

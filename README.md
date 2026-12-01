@@ -43,14 +43,14 @@ The Tracker stores a registry of known nodes and serves random seed lists for ne
 
 ## Chord Parameters
 
-| Parameter | Value | Notes |
-|-----------|-------|-------|
-| ID space | `m = 160` | SHA-1, matches the original Chord paper |
-| Successor list length | `r = 5` (v3.0+) | Tolerates up to 4 consecutive node failures |
-| Stable base | `r + 1` physical anchors (v5.0) | VNodes do not count toward this minimum |
-| Maintenance interval | 15 s active / 60 s quiet | Adaptive per topology activity |
-| Max routing hops | 161 (`m + 1`) | Hard limit per `find_successor` iteration |
-| Expected routing cost | O(log N) hops | Guaranteed by finger table |
+| Parameter             | Value                           | Notes                                       |
+| --------------------- | ------------------------------- | ------------------------------------------- |
+| ID space              | `m = 160`                       | SHA-1, matches the original Chord paper     |
+| Successor list length | `r = 5` (v3.0+)                 | Tolerates up to 4 consecutive node failures |
+| Stable base           | `r + 1` physical anchors (v5.0) | VNodes do not count toward this minimum     |
+| Maintenance interval  | 15 s active / 60 s quiet        | Adaptive per topology activity              |
+| Max routing hops      | 161 (`m + 1`)                   | Hard limit per `find_successor` iteration   |
+| Expected routing cost | O(log N) hops                   | Guaranteed by finger table                  |
 
 **Node ID formula:** `SHA-1` of the node's canonical HTTPS URI (lowercase scheme + host, no trailing slash, non-443 port retained). Example: `SHA-1("https://node1.example.com")` → `a94a8fe5ccb19ba61c4c0873d391e987982fbbd3`.
 
@@ -72,22 +72,22 @@ INITIALIZING → JOINING → ACTIVE ──→ LEAVING → (exit)
 
 All requests and responses use `Content-Type: application/json`. Node IDs are 40-character lowercase hex strings.
 
-| Method | Path | Description |
-|--------|------|-------------|
-| `GET` | `/tracker/health` | Tracker liveness check |
-| `GET` | `/tracker/stats` | Global ring health summary |
-| `POST` | `/tracker/nodes` | Register a node (optionally includes v2.0 certificate) |
-| `GET` | `/tracker/nodes` | List all known nodes (paginated); full data requires admin token |
-| `GET` | `/tracker/nodes/seeds` | Fetch random bootstrap seeds |
-| `GET` | `/tracker/nodes/:node_id` | Get a specific node record; full data requires admin token |
-| `DELETE` | `/tracker/nodes/:node_id` | Deregister a node (graceful leave) |
-| `POST` | `/tracker/nodes/:node_id/heartbeat` | Report node liveness and ring state |
-| `GET` | `/tracker/crl` | Fetch the current Certificate Revocation List (v2.0) |
-| `POST` | `/tracker/crl` | Upload a new CA-signed CRL (v2.0) |
-| `GET` | `/tracker/regions` | List known regions and node counts (v3.0); requires admin token |
-| `GET` | `/tracker/admin/verify` | Verify admin token validity |
-| `GET` | `/tracker/policy` | Return vnode policy limits |
-| `GET` | `/tracker/stable_base` | Return configured stable-base member liveness and degraded/emergency status |
+| Method   | Path                                | Description                                                                 |
+| -------- | ----------------------------------- | --------------------------------------------------------------------------- |
+| `GET`    | `/tracker/health`                   | Tracker liveness check                                                      |
+| `GET`    | `/tracker/stats`                    | Global ring health summary                                                  |
+| `POST`   | `/tracker/nodes`                    | Register a node (optionally includes v2.0 certificate)                      |
+| `GET`    | `/tracker/nodes`                    | List all known nodes (paginated); full data requires admin token            |
+| `GET`    | `/tracker/nodes/seeds`              | Fetch random bootstrap seeds                                                |
+| `GET`    | `/tracker/nodes/:node_id`           | Get a specific node record; full data requires admin token                  |
+| `DELETE` | `/tracker/nodes/:node_id`           | Deregister a node (graceful leave)                                          |
+| `POST`   | `/tracker/nodes/:node_id/heartbeat` | Report node liveness and ring state                                         |
+| `GET`    | `/tracker/crl`                      | Fetch the current Certificate Revocation List (v2.0)                        |
+| `POST`   | `/tracker/crl`                      | Upload a new CA-signed CRL (v2.0)                                           |
+| `GET`    | `/tracker/regions`                  | List known regions and node counts (v3.0); requires admin token             |
+| `GET`    | `/tracker/admin/verify`             | Verify admin token validity                                                 |
+| `GET`    | `/tracker/policy`                   | Return vnode policy limits                                                  |
+| `GET`    | `/tracker/stable_base`              | Return configured stable-base member liveness and degraded/emergency status |
 
 `GET /tracker/nodes` and `GET /tracker/nodes/:node_id` return all fields when the request includes `Authorization: Bearer <ADMIN_SECRET>`; unauthenticated requests receive only `node_id` with all other fields set to `null`.
 
@@ -96,6 +96,7 @@ All requests and responses use `Content-Type: application/json`. Node IDs are 40
 ### Key request/response shapes
 
 **Register — `POST /tracker/nodes`**
+
 ```json
 {
   "node_id": "<40-hex>",
@@ -105,6 +106,7 @@ All requests and responses use `Content-Type: application/json`. Node IDs are 40
 ```
 
 **Seeds — `GET /tracker/nodes/seeds?count=5&exclude=<node_id>&include_cert=true`**
+
 ```json
 {
   "seeds": [
@@ -120,6 +122,7 @@ All requests and responses use `Content-Type: application/json`. Node IDs are 40
 ```
 
 **Heartbeat — `POST /tracker/nodes/:node_id/heartbeat`**
+
 ```json
 {
   "status": "ACTIVE",
@@ -143,6 +146,7 @@ All requests and responses use `Content-Type: application/json`. Node IDs are 40
 All fields are optional; omitted fields leave the stored value unchanged. `maintenance_mode` signals the node is running active stabilisation (`"ACTIVE_MAINTENANCE"`).
 
 **Stats — `GET /tracker/stats`**
+
 ```json
 {
   "anchor_nodes": {
@@ -188,6 +192,7 @@ All fields are optional; omitted fields leave the stored value unchanged. `maint
 Nodes not seen within `STALE_THRESHOLD_SECONDS` (default 600 s) are counted as `stale_nodes`. The Tracker never probes nodes actively; it relies entirely on heartbeat reports. The default covers the slowest client heartbeat interval (quiet mode: 300 s) with margin for ticker granularity, clock skew, and one missed heartbeat.
 
 **Stable base — `GET /tracker/stable_base`**
+
 ```json
 {
   "stable_base_min_size": 6,
@@ -214,6 +219,7 @@ Nodes not seen within `STALE_THRESHOLD_SECONDS` (default 600 s) are counted as `
 Stable-base member URIs come from `STABLE_BASE_MEMBERS`. Liveness is computed on demand from tracker records: a member is live only when it is registered, reports `ACTIVE`, and has `last_seen` within `STALE_THRESHOLD_SECONDS`.
 
 **CRL — `GET /tracker/crl`**
+
 ```json
 {
   "version": 1,
@@ -255,13 +261,13 @@ If `CA_PUBLIC_KEY_BASE64` is absent or empty, certificate fields are silently ig
 
 ```json
 {
-  "version":    1,
-  "node_id":    "a94a8fe5ccb19ba61c4c0873d391e987982fbbd3",
-  "uri":        "https://node1.example.com",
+  "version": 1,
+  "node_id": "a94a8fe5ccb19ba61c4c0873d391e987982fbbd3",
+  "uri": "https://node1.example.com",
   "public_key": "<base64url 32-byte Ed25519 public key>",
-  "issued_at":  1748390400,
+  "issued_at": 1748390400,
   "expires_at": 1779926400,
-  "signature":  "<base64url 64-byte CA Ed25519 signature>"
+  "signature": "<base64url 64-byte CA Ed25519 signature>"
 }
 ```
 
@@ -286,6 +292,7 @@ wrangler secrets-store secret create <store_id> \
 ```
 
 For local dev, add to `.dev.vars`:
+
 ```
 CA_PUBLIC_KEY_BASE64=<base64url-32-bytes>
 ADMIN_SECRET=<your-local-secret>
@@ -392,41 +399,41 @@ Copy `apps/api/wrangler.template.jsonc` to `wrangler.jsonc` and fill in your D1 
 
 **Worker `vars` (set in `wrangler.jsonc`):**
 
-| Var | Default | Description |
-|-----|---------|-------------|
-| `MAX_NODES` | `1000` | Maximum nodes stored; evicts oldest by `last_seen` when exceeded |
-| `STALE_THRESHOLD_SECONDS` | `600` | Seconds without a heartbeat before a node is counted as stale; must exceed the slowest client heartbeat interval (quiet mode: 300 s) |
-| `MAX_VNODES_PER_ANCHOR` | `8` | Maximum inline vnode records accepted per anchor registration; reported by `GET /tracker/policy` |
-| `MIN_ANCHOR_RATIO` | `0.3` | Minimum physical anchor-node ratio reported by `GET /tracker/policy` |
-| `SERVE_SPA_FROM_WORKER` | `false` | Set to `true` to serve the SPA from the Worker instead of Workers Assets |
-| `STABLE_BASE_MEMBERS` | *(empty)* | Comma-separated stable-base physical anchor HTTPS URIs for `GET /tracker/stable_base` |
-| `STABLE_BASE_MIN_SIZE` | `6` | Minimum live stable-base anchor count; default matches `r=5` plus one |
+| Var                       | Default   | Description                                                                                                                          |
+| ------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `MAX_NODES`               | `1000`    | Maximum nodes stored; evicts oldest by `last_seen` when exceeded                                                                     |
+| `STALE_THRESHOLD_SECONDS` | `600`     | Seconds without a heartbeat before a node is counted as stale; must exceed the slowest client heartbeat interval (quiet mode: 300 s) |
+| `MAX_VNODES_PER_ANCHOR`   | `8`       | Maximum inline vnode records accepted per anchor registration; reported by `GET /tracker/policy`                                     |
+| `MIN_ANCHOR_RATIO`        | `0.3`     | Minimum physical anchor-node ratio reported by `GET /tracker/policy`                                                                 |
+| `SERVE_SPA_FROM_WORKER`   | `false`   | Set to `true` to serve the SPA from the Worker instead of Workers Assets                                                             |
+| `STABLE_BASE_MEMBERS`     | _(empty)_ | Comma-separated stable-base physical anchor HTTPS URIs for `GET /tracker/stable_base`                                                |
+| `STABLE_BASE_MIN_SIZE`    | `6`       | Minimum live stable-base anchor count; default matches `r=5` plus one                                                                |
 
 **Secrets Store bindings (configured via Cloudflare dashboard or `wrangler secrets-store`):**
 
-| Binding | Secret name | Description |
-|---------|-------------|-------------|
-| `CA_PUBLIC_KEY_BASE64` | `chord-dht-tracker-ca-public-key` | CA Ed25519 public key (base64url, 32 bytes); enables v2.0 cert verification when set |
-| `ADMIN_SECRET` | `chord-dht-tracker-admin-secret` | Shared token for admin API and dashboard login; if absent or `UNCONFIGURED`, admin auth is disabled |
+| Binding                | Secret name                       | Description                                                                                         |
+| ---------------------- | --------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `CA_PUBLIC_KEY_BASE64` | `chord-dht-tracker-ca-public-key` | CA Ed25519 public key (base64url, 32 bytes); enables v2.0 cert verification when set                |
+| `ADMIN_SECRET`         | `chord-dht-tracker-admin-secret`  | Shared token for admin API and dashboard login; if absent or `UNCONFIGURED`, admin auth is disabled |
 
 ## Chord Protocol Summary
 
 This Tracker supports nodes that implement the Chord protocol as described in [Stoica et al., ACM SIGCOMM 2001](https://pdos.csail.mit.edu/papers/ton:chord/paper-ton.pdf). The expected Node API surface (implemented by each DHT node, not this Tracker) is:
 
-| Method | Path | Description |
-|--------|------|-------------|
-| `GET` | `/chord/identity` | Node identity (responds even when ISOLATED) |
-| `GET` | `/chord/state` | Full Chord state: finger table, successor list, predecessor |
-| `GET` | `/chord/ping` | Liveness probe (5 s timeout, responds even when ISOLATED) |
-| `POST` | `/chord/find_successor` | Iterative successor lookup (returns `found`/`next_hop`) |
-| `GET` | `/chord/predecessor` | Returns current predecessor or `null` |
-| `POST` | `/chord/rectify` | v5 predecessor correction with current-predecessor liveness check |
-| `POST` | `/chord/notify` | Backwards-compatible alias for `/chord/rectify` when enabled |
-| `GET` | `/chord/successor_list` | Returns up to `r = 5` successor entries by default |
-| `POST` | `/chord/join` | Bootstrap entry point; internally calls `find_successor` |
-| `POST` | `/chord/leave` | Graceful leave notification to a neighbor |
-| `GET` | `/chord/finger_table` | Full 160-entry finger table (debug) |
-| `GET` | `/chord/invariant` | v5 successor-list invariant report (debug) |
+| Method | Path                    | Description                                                       |
+| ------ | ----------------------- | ----------------------------------------------------------------- |
+| `GET`  | `/chord/identity`       | Node identity (responds even when ISOLATED)                       |
+| `GET`  | `/chord/state`          | Full Chord state: finger table, successor list, predecessor       |
+| `GET`  | `/chord/ping`           | Liveness probe (5 s timeout, responds even when ISOLATED)         |
+| `POST` | `/chord/find_successor` | Iterative successor lookup (returns `found`/`next_hop`)           |
+| `GET`  | `/chord/predecessor`    | Returns current predecessor or `null`                             |
+| `POST` | `/chord/rectify`        | v5 predecessor correction with current-predecessor liveness check |
+| `POST` | `/chord/notify`         | Backwards-compatible alias for `/chord/rectify` when enabled      |
+| `GET`  | `/chord/successor_list` | Returns up to `r = 5` successor entries by default                |
+| `POST` | `/chord/join`           | Bootstrap entry point; internally calls `find_successor`          |
+| `POST` | `/chord/leave`          | Graceful leave notification to a neighbor                         |
+| `GET`  | `/chord/finger_table`   | Full 160-entry finger table (debug)                               |
+| `GET`  | `/chord/invariant`      | v5 successor-list invariant report (debug)                        |
 
 `find_successor` uses **iterative** (not recursive) mode: a node returns `next_hop` to the caller, which drives the hop loop itself. HTTP call depth is always 1, not O(log N).
 

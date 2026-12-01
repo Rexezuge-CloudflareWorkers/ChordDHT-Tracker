@@ -214,9 +214,7 @@ describe('POST /tracker/nodes/:node_id/heartbeat', () => {
     });
     expect(res.status).toBe(200);
 
-    const record = (await (
-      await api(`/tracker/nodes/${node_id}`, { headers: adminHeaders() })
-    ).json()) as {
+    const record = (await (await api(`/tracker/nodes/${node_id}`, { headers: adminHeaders() })).json()) as {
       successor_id: string | null;
       predecessor_id: string | null;
       successor_list: string[] | null;

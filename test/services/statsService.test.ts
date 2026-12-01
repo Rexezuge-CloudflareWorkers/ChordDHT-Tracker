@@ -3,7 +3,6 @@ import type { NodeDAO, TrackerMetaDAO, VNodeDAO } from '@chord-dht-tracker/backe
 import { AppConfiguration } from '@chord-dht-tracker/backend-runtime/config';
 import type { ServiceEnv } from '@chord-dht-tracker/backend-runtime/config';
 import { StatsService } from '@chord-dht-tracker/backend-services/stats';
-import { FixedClock } from '@chord-dht-tracker/shared/utils';
 
 const NOW_MS = new Date('2026-06-01T00:00:00.000Z').getTime();
 const NOW_ISO = new Date(NOW_MS).toISOString();
@@ -42,7 +41,7 @@ const vnodeRow = {
 function setup(vars: Record<string, string> = {}) {
   const nodeDAO = { statsAnchors: vi.fn().mockResolvedValue(null) };
   const vnodeDAO = { statsVnodes: vi.fn().mockResolvedValue(null) };
-  const metaDAO = { ensureStartedAt: vi.fn().mockResolvedValue(new Date(NOW_MS - 7200_000).toISOString()) };
+  const metaDAO = { ensureStartedAt: vi.fn().mockResolvedValue(new Date(NOW_MS - 7_200_000).toISOString()) };
   const config = AppConfiguration.fromEnv({ STALE_THRESHOLD_SECONDS: '600', ...vars });
   const service = new StatsService({ DB: {} } as unknown as ServiceEnv, {
     nodeDAO: () => Promise.resolve(nodeDAO as unknown as NodeDAO),
@@ -62,9 +61,8 @@ describe('StatsService', () => {
     const { service, nodeDAO, vnodeDAO, metaDAO } = setup();
     nodeDAO.statsAnchors.mockResolvedValue(anchorRow);
     vnodeDAO.statsVnodes.mockResolvedValue(vnodeRow);
-    const clock = new FixedClock(NOW_MS);
 
-    const result = await service.getStats(new Date(clock.nowMs()));
+    const result = await service.getStats(new Date(NOW_MS));
 
     expect(result.anchor_nodes).toEqual(anchorRow);
     expect(result.vnodes).toEqual({
@@ -80,22 +78,17 @@ describe('StatsService', () => {
 
   it('binds the stale and cert-expiry cutoffs from config and clock', async () => {
     const { service, nodeDAO, vnodeDAO } = setup({ STALE_THRESHOLD_SECONDS: '300' });
-    const clock = new FixedClock(NOW_MS);
 
-    await service.getStats(new Date(clock.nowMs()));
+    await service.getStats(new Date(NOW_MS));
 
-    expect(nodeDAO.statsAnchors).toHaveBeenCalledWith(
-      new Date(NOW_MS - 300_000).toISOString(),
-      Math.floor(NOW_MS / 1000) + 30 * 86400,
-    );
+    expect(nodeDAO.statsAnchors).toHaveBeenCalledWith(new Date(NOW_MS - 300_000).toISOString(), Math.floor(NOW_MS / 1000) + 30 * 86_400);
     expect(vnodeDAO.statsVnodes).toHaveBeenCalledWith(Math.floor(NOW_MS / 1000) - 300);
   });
 
   it('normalizes empty aggregates to zeroed summaries', async () => {
     const { service } = setup();
-    const clock = new FixedClock(NOW_MS);
 
-    const result = await service.getStats(new Date(clock.nowMs()));
+    const result = await service.getStats(new Date(NOW_MS));
 
     expect(result.anchor_nodes.total_nodes).toBe(0);
     expect(result.anchor_nodes.avg_finger_table_coverage).toBeNull();

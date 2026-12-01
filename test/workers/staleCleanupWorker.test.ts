@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { StaleCleanupWorker } from '@/workers/StaleCleanupWorker';
-import { tasksForPhase } from '@chord-dht-tracker/background/scheduled';
+import { createTaskRegistry } from '@chord-dht-tracker/background/scheduled';
 import { createD1, createStmt } from '../mocks/d1';
 import { createEnv } from '../mocks/env';
 
@@ -21,7 +21,7 @@ describe('StaleCleanupWorker', () => {
     const notFound = await worker.fetch(new Request('http://internal/other', { method: 'POST' }));
     expect(notFound.status).toBe(404);
 
-    const wrongMethod = await worker.fetch(new Request('http://internal/run', { method: 'GET' }));
+    const wrongMethod = await worker.fetch(new Request('http://internal/run'));
     expect(wrongMethod.status).toBe(405);
   });
 
@@ -60,7 +60,8 @@ describe('StaleCleanupWorker', () => {
   });
 
   it('exposes the cleanup task in phase 1 registry', () => {
-    expect(tasksForPhase(1).length).toBeGreaterThan(0);
-    expect(tasksForPhase(2)).toEqual([]);
+    const registry = createTaskRegistry();
+    expect(registry.tasksForPhase(1).length).toBeGreaterThan(0);
+    expect(registry.tasksForPhase(2)).toEqual([]);
   });
 });

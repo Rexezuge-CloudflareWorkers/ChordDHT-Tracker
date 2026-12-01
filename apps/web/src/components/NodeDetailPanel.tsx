@@ -14,7 +14,15 @@ interface Props {
 // Masked renders a masked placeholder for nullish values (NullValue for
 // admins, RedactedValue for guests) and formats present values. Centralizing
 // the branch here keeps row JSX free of nested ternaries.
-function Masked<T>({ isAdmin, value, format }: { isAdmin: boolean; value: T | null | undefined; format: (value: T) => React.ReactNode }): React.ReactNode {
+function Masked<T>({
+  isAdmin,
+  value,
+  format,
+}: {
+  isAdmin: boolean;
+  value: T | null | undefined;
+  format: (value: T) => React.ReactNode;
+}): React.ReactNode {
   if (value === null || value === undefined) {
     return isAdmin ? <NullValue /> : <RedactedValue />;
   }
@@ -91,20 +99,13 @@ export function NodeDetailPanel({ node, knownNodeIds, onClose, onNavigate, isAdm
                   isAdmin={isAdmin}
                   value={node.status}
                   format={(status) => (
-                    <span
-                      className="px-2 py-0.5 rounded-full text-xs font-medium"
-                      style={{ backgroundColor: `${color}22`, color }}
-                    >
+                    <span className="px-2 py-0.5 rounded-full text-xs font-medium" style={{ backgroundColor: `${color}22`, color }}>
                       {status}
                     </span>
                   )}
                 />
               </Row>
-              {node.is_vnode && (
-                <Row label="VNode Index">
-                  {node.vnode_index ?? <NullValue />}
-                </Row>
-              )}
+              {node.is_vnode && <Row label="VNode Index">{node.vnode_index ?? <NullValue />}</Row>}
               <Row label="Joined">
                 <Masked isAdmin={isAdmin} value={node.joined_at} format={(v) => new Date(v).toLocaleString()} />
               </Row>
@@ -121,9 +122,11 @@ export function NodeDetailPanel({ node, knownNodeIds, onClose, onNavigate, isAdm
                   format={(mode) => (
                     <span
                       className="px-2 py-0.5 rounded-full text-xs font-medium"
-                      style={mode === 'ACTIVE_MAINTENANCE'
-                        ? { backgroundColor: '#f59e0b22', color: '#f59e0b' }
-                        : { backgroundColor: '#6b728022', color: '#9ca3af' }}
+                      style={
+                        mode === 'ACTIVE_MAINTENANCE'
+                          ? { backgroundColor: '#f59e0b22', color: '#f59e0b' }
+                          : { backgroundColor: '#6b728022', color: '#9ca3af' }
+                      }
                     >
                       {mode === 'ACTIVE_MAINTENANCE' ? 'ACTIVE' : 'QUIET'}
                     </span>
@@ -137,9 +140,7 @@ export function NodeDetailPanel({ node, knownNodeIds, onClose, onNavigate, isAdm
             <SectionLabel>Connectivity</SectionLabel>
             <div className="space-y-1.5">
               <Row label="URI">
-                {node.uri === null
-                  ? <RedactedValue />
-                  : <span className="text-xs text-gray-300 break-all">{node.uri}</span>}
+                {node.uri === null ? <RedactedValue /> : <span className="text-xs text-gray-300 break-all">{node.uri}</span>}
               </Row>
               <Row label="Region">
                 <Masked
@@ -157,19 +158,14 @@ export function NodeDetailPanel({ node, knownNodeIds, onClose, onNavigate, isAdm
                 <Row label="VNodes">
                   <div className="flex flex-wrap justify-end gap-1.5">
                     {node.vnodes && node.vnodes.length > 0 ? (
-                      node.vnodes.map(v => (
-                        <span
-                          key={v.vnode_id}
-                          className="inline-flex items-center gap-1 rounded bg-indigo-900/30 px-1.5 py-0.5"
-                        >
+                      node.vnodes.map((v) => (
+                        <span key={v.vnode_id} className="inline-flex items-center gap-1 rounded bg-indigo-900/30 px-1.5 py-0.5">
                           <span className="text-[10px] text-indigo-300">#{v.index}</span>
                           <NodeIdChip id={v.vnode_id} knownNodeIds={knownNodeIds} onNavigate={onNavigate} />
                         </span>
                       ))
                     ) : (
-                      <span className="px-1.5 py-0.5 rounded bg-indigo-900/30 text-indigo-300 text-xs font-mono">
-                        {node.vnode_count}
-                      </span>
+                      <span className="px-1.5 py-0.5 rounded bg-indigo-900/30 text-indigo-300 text-xs font-mono">{node.vnode_count}</span>
                     )}
                   </div>
                 </Row>
@@ -191,14 +187,22 @@ export function NodeDetailPanel({ node, knownNodeIds, onClose, onNavigate, isAdm
             <SectionLabel>Ring Position</SectionLabel>
             <div className="space-y-1.5">
               <Row label="Successor">
-                {node.successor_id
-                  ? <NodeIdChip id={node.successor_id} knownNodeIds={knownNodeIds} onNavigate={onNavigate} />
-                  : isAdmin ? <NullValue /> : <RedactedValue />}
+                {node.successor_id ? (
+                  <NodeIdChip id={node.successor_id} knownNodeIds={knownNodeIds} onNavigate={onNavigate} />
+                ) : isAdmin ? (
+                  <NullValue />
+                ) : (
+                  <RedactedValue />
+                )}
               </Row>
               <Row label="Predecessor">
-                {node.predecessor_id
-                  ? <NodeIdChip id={node.predecessor_id} knownNodeIds={knownNodeIds} onNavigate={onNavigate} />
-                  : isAdmin ? <NullValue /> : <RedactedValue />}
+                {node.predecessor_id ? (
+                  <NodeIdChip id={node.predecessor_id} knownNodeIds={knownNodeIds} onNavigate={onNavigate} />
+                ) : isAdmin ? (
+                  <NullValue />
+                ) : (
+                  <RedactedValue />
+                )}
               </Row>
             </div>
           </div>
@@ -210,11 +214,7 @@ export function NodeDetailPanel({ node, knownNodeIds, onClose, onNavigate, isAdm
                 <Masked isAdmin={isAdmin} value={node.uptime_seconds} format={(v) => formatUptime(v)} />
               </Row>
               <Row label="Finger Coverage">
-                <Masked
-                  isAdmin={isAdmin}
-                  value={node.finger_table_coverage}
-                  format={(v) => `${(v * 100).toFixed(1)}%`}
-                />
+                <Masked isAdmin={isAdmin} value={node.finger_table_coverage} format={(v) => `${(v * 100).toFixed(1)}%`} />
               </Row>
               <Row label="Maintenance Cycles">
                 <Masked isAdmin={isAdmin} value={node.maintenance_cycles} format={(v) => v} />
@@ -242,12 +242,16 @@ export function NodeDetailPanel({ node, knownNodeIds, onClose, onNavigate, isAdm
                   <Masked isAdmin={isAdmin} value={certExpiresAt} format={(v) => v.toLocaleString()} />
                 </Row>
                 <Row label="Status">
-                  {certExpiresAt == null ? <RedactedValue /> : (
+                  {certExpiresAt == null ? (
+                    <RedactedValue />
+                  ) : (
                     <span
                       className="px-2 py-0.5 rounded-full text-xs font-medium"
-                      style={certExpired
-                        ? { backgroundColor: '#f9731622', color: '#f97316' }
-                        : { backgroundColor: '#22c55e22', color: '#22c55e' }}
+                      style={
+                        certExpired
+                          ? { backgroundColor: '#f9731622', color: '#f97316' }
+                          : { backgroundColor: '#22c55e22', color: '#22c55e' }
+                      }
                     >
                       {certExpired ? 'EXPIRED' : 'VALID'}
                     </span>
@@ -263,9 +267,7 @@ export function NodeDetailPanel({ node, knownNodeIds, onClose, onNavigate, isAdm
 }
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
-  return (
-    <p className="text-xs text-gray-500 uppercase tracking-wide font-medium mb-2">{children}</p>
-  );
+  return <p className="text-xs text-gray-500 uppercase tracking-wide font-medium mb-2">{children}</p>;
 }
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {

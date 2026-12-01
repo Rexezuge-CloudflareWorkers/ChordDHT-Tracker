@@ -14,10 +14,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@chord-dht-tracker/backend-errors": "workspace:*",
-    "@chord-dht-tracker/backend-runtime": "workspace:*",
     "@chord-dht-tracker/backend-services": "workspace:*",
-    "@chord-dht-tracker/shared": "workspace:*"
+    "@rexezuge/runtime": "catalog:"
   },
   "devDependencies": {
     "typescript": "^6.0.3"

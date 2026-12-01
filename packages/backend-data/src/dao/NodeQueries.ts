@@ -59,11 +59,9 @@ const REGION_COUNTS_SQL = `SELECT region, COUNT(*) as count
              GROUP BY region
              ORDER BY count DESC`;
 const SET_VNODE_COUNT_SQL = 'UPDATE nodes SET vnode_count = ? WHERE node_id = ?';
-const EVICT_OLDEST_ANCHORS_SQL =
-  'DELETE FROM nodes WHERE node_id IN (SELECT node_id FROM nodes ORDER BY last_seen ASC LIMIT ?)';
+const EVICT_OLDEST_ANCHORS_SQL = 'DELETE FROM nodes WHERE node_id IN (SELECT node_id FROM nodes ORDER BY last_seen ASC LIMIT ?)';
 const DELETE_STALE_ANCHORS_SQL = 'DELETE FROM nodes WHERE last_seen < ?';
-const RECOUNT_VNODE_COUNTS_SQL =
-  'UPDATE nodes SET vnode_count = (SELECT COUNT(*) FROM vnodes WHERE vnodes.anchor_id = nodes.node_id)';
+const RECOUNT_VNODE_COUNTS_SQL = 'UPDATE nodes SET vnode_count = (SELECT COUNT(*) FROM vnodes WHERE vnodes.anchor_id = nodes.node_id)';
 
 function buildListAnchorsQuery(options: ListAnchorsOptions): { sql: string; bindings: Array<string | number> } {
   const { status, region, limit, offset } = options;
@@ -96,7 +94,9 @@ function buildCountAnchorsQuery(options: CountAnchorsOptions): { sql: string; bi
   if (status) {
     return { sql: 'SELECT COUNT(*) as count FROM nodes WHERE status = ?', bindings: [status] };
   }
-  return region ? { sql: 'SELECT COUNT(*) as count FROM nodes WHERE region = ?', bindings: [region] } : { sql: COUNT_ALL_SQL, bindings: [] };
+  return region
+    ? { sql: 'SELECT COUNT(*) as count FROM nodes WHERE region = ?', bindings: [region] }
+    : { sql: COUNT_ALL_SQL, bindings: [] };
 }
 
 function buildListSeedsQuery(options: ListSeedsOptions): { sql: string; bindings: Array<string | number> } {
@@ -127,11 +127,7 @@ function buildRegisterAnchorBindings(input: RegisterAnchorInput): Array<string |
   return [input.nodeId, input.uri, input.joinedAtIso, input.lastSeenIso, input.certJson, input.certExpiresAt, input.region];
 }
 
-function buildHeartbeatAnchorBindings(
-  body: HeartbeatBody,
-  nowIso: string,
-  nodeId: string,
-): Array<string | number | null> {
+function buildHeartbeatAnchorBindings(body: HeartbeatBody, nowIso: string, nodeId: string): Array<string | number | null> {
   return [
     nowIso,
     body.status ?? null,

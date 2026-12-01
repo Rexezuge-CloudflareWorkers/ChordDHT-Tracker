@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import '@rexezuge/web/styles.css';
 
 * {
   box-sizing: border-box;

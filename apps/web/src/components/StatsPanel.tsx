@@ -25,15 +25,9 @@ interface SummaryGroupProps {
 }
 
 function SummaryGroup({ title, summary, showCerts = false, children }: SummaryGroupProps) {
-  const coverage =
-    summary.avg_finger_table_coverage == null
-      ? '—'
-      : `${(summary.avg_finger_table_coverage * 100).toFixed(1)}%`;
+  const coverage = summary.avg_finger_table_coverage == null ? '—' : `${(summary.avg_finger_table_coverage * 100).toFixed(1)}%`;
 
-  const cacheHitRate =
-    summary.avg_cache_hit_rate == null
-      ? '—'
-      : `${(summary.avg_cache_hit_rate * 100).toFixed(1)}%`;
+  const cacheHitRate = summary.avg_cache_hit_rate == null ? '—' : `${(summary.avg_cache_hit_rate * 100).toFixed(1)}%`;
 
   const avgUptime = summary.avg_uptime_seconds == null ? '—' : formatUptime(summary.avg_uptime_seconds);
 
@@ -53,9 +47,7 @@ function SummaryGroup({ title, summary, showCerts = false, children }: SummaryGr
         <StatCard label="Avg Cache Hit" value={cacheHitRate} />
         <StatCard label="Avg Finger Coverage" value={coverage} />
         <StatCard label="Avg Uptime" value={avgUptime} />
-        {showCerts && (
-          <StatCard label="Expiring Certs" value={summary.expiring_cert_nodes} color="#f97316" />
-        )}
+        {showCerts && <StatCard label="Expiring Certs" value={summary.expiring_cert_nodes} color="#f97316" />}
         {children}
       </div>
     </section>
@@ -80,9 +72,8 @@ export function StatsPanel({ stats }: Props) {
     );
   }
 
-  const vnodeAnchorRatio = stats.anchor_nodes.total_nodes > 0
-    ? `${((stats.vnodes.total_nodes / stats.anchor_nodes.total_nodes) * 100).toFixed(1)}%`
-    : '—';
+  const vnodeAnchorRatio =
+    stats.anchor_nodes.total_nodes > 0 ? `${((stats.vnodes.total_nodes / stats.anchor_nodes.total_nodes) * 100).toFixed(1)}%` : '—';
 
   return (
     <div className="space-y-3">

@@ -1,4 +1,3 @@
-export { BaseDAO, EncryptedDAO } from './BaseDAO';
 export { CrlDAO } from './CrlDAO';
 export { NodeDAO } from './NodeDAO';
 export type {

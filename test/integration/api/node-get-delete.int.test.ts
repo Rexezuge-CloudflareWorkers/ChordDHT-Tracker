@@ -28,12 +28,7 @@ describe('GET /tracker/nodes/:node_id', () => {
   it('stays masked for wrong-token and malformed Authorization callers', async () => {
     const { node_id } = freshNode();
     await registerNode(node_id, `https://node-${node_id.slice(0, 8)}.example`);
-    for (const authorization of [
-      'Bearer wrong-secret',
-      'Bearer ',
-      'Token wrong-secret',
-      'bearer wrong-secret',
-    ]) {
+    for (const authorization of ['Bearer wrong-secret', 'Bearer ', 'Token wrong-secret', 'bearer wrong-secret']) {
       const res = await api(`/tracker/nodes/${node_id}`, { headers: { Authorization: authorization } });
       expect(res.status).toBe(200);
       const body = (await res.json()) as Record<string, unknown>;
@@ -56,10 +51,7 @@ describe('GET /tracker/nodes/:node_id', () => {
       expect(value, `expected ${key} to be masked`).toBeNull();
     }
 
-    const full = (await (await api(`/tracker/nodes/${node_id}`, { headers: adminHeaders() })).json()) as Record<
-      string,
-      unknown
-    >;
+    const full = (await (await api(`/tracker/nodes/${node_id}`, { headers: adminHeaders() })).json()) as Record<string, unknown>;
     expect(full.uri).toBe(uri);
     expect(full.status).toBe('ACTIVE');
     expect(full.region).toBe('r9');

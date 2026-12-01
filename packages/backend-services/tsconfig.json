@@ -16,8 +16,6 @@
     "paths": {
       "@chord-dht-tracker/backend-data": ["../backend-data/src"],
       "@chord-dht-tracker/backend-data/*": ["../backend-data/src/*"],
-      "@chord-dht-tracker/backend-errors": ["../backend-errors/src"],
-      "@chord-dht-tracker/backend-errors/*": ["../backend-errors/src/*"],
       "@chord-dht-tracker/backend-runtime": ["../backend-runtime/src"],
       "@chord-dht-tracker/backend-runtime/*": ["../backend-runtime/src/*"],
       "@chord-dht-tracker/backend-services": ["./src"],

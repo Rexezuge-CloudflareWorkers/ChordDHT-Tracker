@@ -1,9 +1,9 @@
 import { CryptoService } from '@chord-dht-tracker/backend-data/crypto';
 import { CrlDAO, NodeDAO, TrackerMetaDAO, VNodeDAO } from '@chord-dht-tracker/backend-data/dao';
-import type { D1Queryable } from '@chord-dht-tracker/backend-data/utils';
+import type { D1Queryable } from '@rexezuge/d1';
 import { AppConfiguration } from '@chord-dht-tracker/backend-runtime/config';
 import type { ServiceEnv } from '@chord-dht-tracker/backend-runtime/config';
-import { Container } from '@chord-dht-tracker/backend-runtime/di';
+import { Container } from '@rexezuge/runtime';
 // NOTE: service imports use the package entry points
 // (`@chord-dht-tracker/backend-services/...`) rather than relative file paths
 // so route unit tests mocking those modules keep working after migration to
@@ -64,10 +64,7 @@ function createRequestScope(env: RequestScopeEnv): Container {
   scope.bind(Tokens.AppConfig, () => AppConfiguration.fromEnv(env));
   scope.bind(Tokens.AuthService, () => new AuthService(env));
   scope.bind(Tokens.CertService, () => new CertService(env, { caKey, crypto }));
-  scope.bind(
-    Tokens.VNodeService,
-    () => new VNodeService(env, { vnodeDAO, crypto, config: scope.get(Tokens.AppConfig) }),
-  );
+  scope.bind(Tokens.VNodeService, () => new VNodeService(env, { vnodeDAO, crypto, config: scope.get(Tokens.AppConfig) }));
   scope.bind(
     Tokens.NodeService,
     () =>

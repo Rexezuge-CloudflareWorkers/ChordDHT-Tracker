@@ -1,6 +1,6 @@
 import { CrlDAO } from '@chord-dht-tracker/backend-data/dao';
-import type { D1Queryable } from '@chord-dht-tracker/backend-data/utils';
-import { BadRequestError, InternalServerError, NotFoundError } from '@chord-dht-tracker/backend-errors';
+import type { D1Queryable } from '@rexezuge/d1';
+import { BadRequestError, InternalServerError, NotFoundError } from '@rexezuge/errors';
 import type { ServiceEnv } from '@chord-dht-tracker/backend-runtime/config';
 import type { CertService } from '../auth/CertService';
 
@@ -48,7 +48,12 @@ class CrlService {
 
   public async upload(input: CrlUploadInput): Promise<CrlUploadResult> {
     const { version, updated_at, revoked_node_ids, signature } = input;
-    if (typeof version !== 'number' || typeof updated_at !== 'number' || typeof signature !== 'string' || !Array.isArray(revoked_node_ids)) {
+    if (
+      typeof version !== 'number' ||
+      typeof updated_at !== 'number' ||
+      typeof signature !== 'string' ||
+      !Array.isArray(revoked_node_ids)
+    ) {
       throw new BadRequestError('CRL must have version, updated_at, revoked_node_ids, and signature fields');
     }
     const typedCRL = {

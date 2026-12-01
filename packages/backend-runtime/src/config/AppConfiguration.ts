@@ -1,4 +1,4 @@
-import { EnvParser } from './EnvParser';
+import { AppConfiguration as KitAppConfiguration, EnvParser } from '@rexezuge/runtime';
 import {
   DEFAULT_MAX_NODES,
   DEFAULT_MAX_VNODES_PER_ANCHOR,
@@ -11,48 +11,42 @@ import {
 } from './ConfigurationDefaults';
 
 /**
-Injectable instance view over environment configuration.
-
-`ConfigurationManager` statics remain as a thin facade delegating here for
-backward compatibility. New code should accept `AppConfiguration` (or the
-namespaced groups) via constructor injection so env parsing is stubbable.
-
-Each method takes no env — the env is captured at construction time.
+Typed view over the tracker's environment configuration, built on the kit's
+`AppConfiguration`. Each method reads the env captured at construction through
+the kit's `EnvParser`, so env parsing is stubbable by passing a plain object.
 */
-class AppConfiguration {
-  constructor(private readonly env: unknown) {}
-
-  public static fromEnv(env: unknown): AppConfiguration {
-    return new AppConfiguration(env);
+class AppConfiguration extends KitAppConfiguration {
+  constructor(env: unknown) {
+    super(env);
   }
 
   // ─── Tracker ring ───
   public getMaxNodes(): number {
-    return EnvParser.positiveInt(this.env, 'MAX_NODES', DEFAULT_MAX_NODES);
+    return EnvParser.positiveInt(this.raw(), 'MAX_NODES', DEFAULT_MAX_NODES);
   }
 
   public getStaleThresholdSeconds(): number {
-    return EnvParser.positiveInt(this.env, 'STALE_THRESHOLD_SECONDS', DEFAULT_STALE_THRESHOLD_SECONDS);
+    return EnvParser.positiveInt(this.raw(), 'STALE_THRESHOLD_SECONDS', DEFAULT_STALE_THRESHOLD_SECONDS);
   }
 
   public getCleanupAfterHours(): number {
-    return EnvParser.positiveInt(this.env, 'STALE_CLEANUP_AFTER_HOURS', DEFAULT_STALE_CLEANUP_AFTER_HOURS);
+    return EnvParser.positiveInt(this.raw(), 'STALE_CLEANUP_AFTER_HOURS', DEFAULT_STALE_CLEANUP_AFTER_HOURS);
   }
 
   // ─── vNode policy ───
   public getMaxVNodesPerAnchor(): number {
-    return EnvParser.positiveInt(this.env, 'MAX_VNODES_PER_ANCHOR', DEFAULT_MAX_VNODES_PER_ANCHOR);
+    return EnvParser.positiveInt(this.raw(), 'MAX_VNODES_PER_ANCHOR', DEFAULT_MAX_VNODES_PER_ANCHOR);
   }
 
   public getMinAnchorRatio(): number {
-    const raw = EnvParser.string(this.env, 'MIN_ANCHOR_RATIO', DEFAULT_MIN_ANCHOR_RATIO);
+    const raw = EnvParser.string(this.raw(), 'MIN_ANCHOR_RATIO', DEFAULT_MIN_ANCHOR_RATIO);
     const parsed = Number(raw);
     return Number.isFinite(parsed) && parsed >= 0 && parsed <= 1 ? parsed : Number(DEFAULT_MIN_ANCHOR_RATIO);
   }
 
   // ─── Stable base ───
   public getStableBaseMembers(): string {
-    return EnvParser.string(this.env, 'STABLE_BASE_MEMBERS', DEFAULT_STABLE_BASE_MEMBERS);
+    return EnvParser.string(this.raw(), 'STABLE_BASE_MEMBERS', DEFAULT_STABLE_BASE_MEMBERS);
   }
 
   public getStableBaseMembersList(): string[] {
@@ -63,12 +57,12 @@ class AppConfiguration {
   }
 
   public getStableBaseMinSize(): number {
-    return EnvParser.positiveInt(this.env, 'STABLE_BASE_MIN_SIZE', DEFAULT_STABLE_BASE_MIN_SIZE);
+    return EnvParser.positiveInt(this.raw(), 'STABLE_BASE_MIN_SIZE', DEFAULT_STABLE_BASE_MIN_SIZE);
   }
 
   // ─── Misc ───
   public isServeSpaFromWorker(): boolean {
-    return EnvParser.boolean(this.env, 'SERVE_SPA_FROM_WORKER', DEFAULT_SERVE_SPA_FROM_WORKER);
+    return EnvParser.boolean(this.raw(), 'SERVE_SPA_FROM_WORKER', DEFAULT_SERVE_SPA_FROM_WORKER);
   }
 }
 

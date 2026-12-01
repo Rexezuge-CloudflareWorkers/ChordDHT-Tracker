@@ -11,16 +11,15 @@
     "./crypto": "./src/crypto/index.ts",
     "./crypto/*": "./src/crypto/*.ts",
     "./dao": "./src/dao/index.ts",
-    "./dao/*": "./src/dao/*.ts",
-    "./utils": "./src/utils/index.ts",
-    "./utils/*": "./src/utils/*.ts"
+    "./dao/*": "./src/dao/*.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@chord-dht-tracker/backend-errors": "workspace:*",
-    "@chord-dht-tracker/shared": "workspace:*"
+    "@chord-dht-tracker/shared": "workspace:*",
+    "@rexezuge/d1": "catalog:",
+    "@rexezuge/errors": "catalog:"
   },
   "devDependencies": {
     "@types/node": "26.6.6",

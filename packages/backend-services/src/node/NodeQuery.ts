@@ -1,14 +1,9 @@
 import { parseNodeJsonColumns } from '@chord-dht-tracker/backend-data/dao';
 import type { NodeDAO, VNodeDAO } from '@chord-dht-tracker/backend-data/dao';
-import { BadRequestError, NotFoundError } from '@chord-dht-tracker/backend-errors';
+import { BadRequestError, NotFoundError } from '@rexezuge/errors';
 import type { AppConfiguration } from '@chord-dht-tracker/backend-runtime/config';
 import { NODE_ID_PATTERN, sanitizeNode } from '@chord-dht-tracker/shared';
-import type {
-  Certificate,
-  NodeInfo,
-  PublicTrackerNodeRecord,
-  TrackerNodeRecord,
-} from '@chord-dht-tracker/shared';
+import type { Certificate, NodeInfo, PublicTrackerNodeRecord, TrackerNodeRecord } from '@chord-dht-tracker/shared';
 
 interface ListNodesOptions {
   status?: string;

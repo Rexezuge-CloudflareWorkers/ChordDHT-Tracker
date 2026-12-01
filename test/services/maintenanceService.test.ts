@@ -3,11 +3,10 @@ import type { NodeDAO, VNodeDAO } from '@chord-dht-tracker/backend-data/dao';
 import { AppConfiguration } from '@chord-dht-tracker/backend-runtime/config';
 import type { ServiceEnv } from '@chord-dht-tracker/backend-runtime/config';
 import { MaintenanceService } from '@chord-dht-tracker/backend-services/maintenance';
-import { FixedClock } from '@chord-dht-tracker/shared/utils';
 
 const NOW_MS = 1_700_000_000_000;
 
-function setup(vars: Record<string, string> = {}) {
+function setup() {
   const nodeDAO = {
     deleteStaleAnchors: vi.fn().mockResolvedValue(2),
     recountAllVnodeCounts: vi.fn().mockResolvedValue(undefined),
@@ -16,7 +15,7 @@ function setup(vars: Record<string, string> = {}) {
     deleteStale: vi.fn().mockResolvedValue(3),
     deleteOrphans: vi.fn().mockResolvedValue(1),
   };
-  const config = AppConfiguration.fromEnv({ STALE_CLEANUP_AFTER_HOURS: '24', ...vars });
+  const config = AppConfiguration.fromEnv({ STALE_CLEANUP_AFTER_HOURS: '24' });
   const service = new MaintenanceService({ DB: {} } as unknown as ServiceEnv, {
     nodeDAO: () => Promise.resolve(nodeDAO as unknown as NodeDAO),
     vnodeDAO: () => Promise.resolve(vnodeDAO as unknown as VNodeDAO),
@@ -32,9 +31,8 @@ beforeEach(() => {
 describe('MaintenanceService', () => {
   it('cleans vnodes first, then anchors, orphans, and recounts', async () => {
     const { service, nodeDAO, vnodeDAO } = setup();
-    const clock = new FixedClock(NOW_MS);
 
-    const result = await service.runCleanup(clock.nowMs());
+    const result = await service.runCleanup(NOW_MS);
 
     expect(result).toEqual({ deletedAnchors: 2, deletedVnodes: 3, orphanVnodes: 1 });
     const cutoffUnix = Math.floor(NOW_MS / 1000) - 24 * 3600;
@@ -66,7 +64,7 @@ describe('MaintenanceService', () => {
     await service.runCleanup(NOW_MS, 0);
     expect(vnodeDAO.deleteStale).toHaveBeenLastCalledWith(expected);
 
-    await service.runCleanup(NOW_MS, Number.NaN);
+    await service.runCleanup(NOW_MS, NaN);
     expect(vnodeDAO.deleteStale).toHaveBeenLastCalledWith(expected);
 
     await service.runCleanup(NOW_MS, -5);

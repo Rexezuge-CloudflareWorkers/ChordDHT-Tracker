@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CrlDAO } from '@chord-dht-tracker/backend-data/dao';
-import { BadRequestError, InternalServerError, NotFoundError } from '@chord-dht-tracker/backend-errors';
+import { BadRequestError, InternalServerError, NotFoundError } from '@rexezuge/errors';
 import type { ServiceEnv } from '@chord-dht-tracker/backend-runtime/config';
 import type { CertService } from '@chord-dht-tracker/backend-services/auth';
 import { CrlService } from '@chord-dht-tracker/backend-services/crl';
@@ -46,7 +46,7 @@ describe('CrlService reads', () => {
 describe('CrlService uploads', () => {
   const validInput = {
     version: 3,
-    updated_at: 1780000000,
+    updated_at: 1_780_000_000,
     revoked_node_ids: ['a'.repeat(40), 'b'.repeat(40)],
     signature: 'sig',
   };
@@ -58,10 +58,10 @@ describe('CrlService uploads', () => {
 
     expect(result).toEqual({ updated: true, version: 3, revoked_count: 2 });
     expect(certService.verifyCRL).toHaveBeenCalledWith(
-      expect.objectContaining({ version: 3, updated_at: 1780000000 }),
+      expect.objectContaining({ version: 3, updated_at: 1_780_000_000 }),
       expect.anything(),
     );
-    expect(crlDAO.insert).toHaveBeenCalledWith(3, 1780000000, JSON.stringify({ ...validInput }));
+    expect(crlDAO.insert).toHaveBeenCalledWith(3, 1_780_000_000, JSON.stringify({ ...validInput }));
   });
 
   it('rejects malformed CRL bodies', async () => {

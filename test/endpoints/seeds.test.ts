@@ -7,8 +7,8 @@ import { okStmt } from '../dao/helpers';
 const NODE_A = 'a'.repeat(40);
 const NODE_B = 'b'.repeat(40);
 
-function bindArgs(stmt: D1PreparedStatement, call = 0): unknown[] {
-  return ((stmt.bind as unknown as ReturnType<typeof vi.fn>).mock.calls as unknown[][])[call];
+function bindArgs(stmt: D1PreparedStatement): unknown[] {
+  return ((stmt.bind as unknown as ReturnType<typeof vi.fn>).mock.calls as unknown[][])[0];
 }
 
 beforeEach(() => {
@@ -17,7 +17,11 @@ beforeEach(() => {
 
 describe('GET /tracker/nodes/seeds query handling', () => {
   it('clamps the count parameter to 1..20', async () => {
-    for (const [param, expected] of [['100', 20], ['0', 1], ['oops', 5]] as const) {
+    for (const [param, expected] of [
+      ['100', 20],
+      ['0', 1],
+      ['oops', 5],
+    ] as const) {
       const seedsStmt = okStmt({ allResults: [] });
       const db = createD1(seedsStmt, okStmt({ firstResult: { count: 0 } }));
 
@@ -30,7 +34,7 @@ describe('GET /tracker/nodes/seeds query handling', () => {
 
       expect(res.status).toBe(200);
       const args = bindArgs(seedsStmt);
-      expect(args[args.length - 1]).toBe(expected);
+      expect(args.at(-1)).toBe(expected);
     }
   });
 
@@ -52,17 +56,10 @@ describe('GET /tracker/nodes/seeds query handling', () => {
   });
 
   it('omits the exclusion clause when no exclude id is valid', async () => {
-    const db = createD1(
-      okStmt({ allResults: [] }),
-      okStmt({ firstResult: { count: 0 } }),
-    );
+    const db = createD1(okStmt({ allResults: [] }), okStmt({ firstResult: { count: 0 } }));
 
     const worker = new ChordDHTTrackerWorker();
-    const res = await worker.fetch(
-      new Request('http://localhost/tracker/nodes/seeds?exclude=nope'),
-      createEnv(db),
-      {} as ExecutionContext,
-    );
+    const res = await worker.fetch(new Request('http://localhost/tracker/nodes/seeds?exclude=nope'), createEnv(db), {} as ExecutionContext);
 
     expect(res.status).toBe(200);
     const calls = (db.prepare as unknown as ReturnType<typeof vi.fn>).mock.calls as unknown as string[][];
@@ -103,14 +100,10 @@ describe('GET /tracker/nodes/seeds query handling', () => {
     const db = createD1(seedsStmt, okStmt({ firstResult: { count: 0 } }));
 
     const worker = new ChordDHTTrackerWorker();
-    const res = await worker.fetch(
-      new Request('http://localhost/tracker/nodes/seeds'),
-      createEnv(db),
-      {} as ExecutionContext,
-    );
+    const res = await worker.fetch(new Request('http://localhost/tracker/nodes/seeds'), createEnv(db), {} as ExecutionContext);
 
     expect(res.status).toBe(200);
     const args = bindArgs(seedsStmt);
-    expect(args[args.length - 1]).toBe(5);
+    expect(args.at(-1)).toBe(5);
   });
 });

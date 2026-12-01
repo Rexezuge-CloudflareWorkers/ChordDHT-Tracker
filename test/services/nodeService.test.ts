@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { NodeDAO, VNodeDAO } from '@chord-dht-tracker/backend-data/dao';
-import { BadRequestError, NotFoundError } from '@chord-dht-tracker/backend-errors';
+import { BadRequestError, NotFoundError } from '@rexezuge/errors';
 import { AppConfiguration } from '@chord-dht-tracker/backend-runtime/config';
 import type { CertService } from '@chord-dht-tracker/backend-services/auth';
 import { NodeService } from '@chord-dht-tracker/backend-services/node';
@@ -20,7 +20,7 @@ const anchorRow = {
   report_count: 10,
 } as unknown as TrackerNodeRecord;
 
-function setup(vars: Record<string, string> = {}) {
+function setup() {
   const nodeDAO = {
     registerAnchor: vi.fn().mockResolvedValue(undefined),
     countAll: vi.fn().mockResolvedValue(1),
@@ -67,16 +67,18 @@ function setup(vars: Record<string, string> = {}) {
     MAX_NODES: '1000',
     STALE_THRESHOLD_SECONDS: '600',
     MAX_VNODES_PER_ANCHOR: '8',
-    ...vars,
   });
-  const service = new NodeService({ DB: {} }, {
-    nodeDAO: () => Promise.resolve(nodeDAO as unknown as NodeDAO),
-    vnodeDAO: () => Promise.resolve(vnodeDAO as unknown as VNodeDAO),
-    certService: () => Promise.resolve(certService as unknown as CertService),
-    vnodeService: () => Promise.resolve(vnodeService as unknown as VNodeService),
-    crlDAO: () => Promise.resolve(crlDAO as unknown as import('@chord-dht-tracker/backend-data/dao').CrlDAO),
-    config,
-  });
+  const service = new NodeService(
+    { DB: {} },
+    {
+      nodeDAO: () => Promise.resolve(nodeDAO as unknown as NodeDAO),
+      vnodeDAO: () => Promise.resolve(vnodeDAO as unknown as VNodeDAO),
+      certService: () => Promise.resolve(certService as unknown as CertService),
+      vnodeService: () => Promise.resolve(vnodeService as unknown as VNodeService),
+      crlDAO: () => Promise.resolve(crlDAO as unknown as import('@chord-dht-tracker/backend-data/dao').CrlDAO),
+      config,
+    },
+  );
   return { service, nodeDAO, vnodeDAO, certService, vnodeService, crlDAO };
 }
 
@@ -96,9 +98,7 @@ describe('NodeService registration', () => {
       known_nodes_count: 1,
       message: 'Node registered successfully',
     });
-    expect(nodeDAO.registerAnchor).toHaveBeenCalledWith(
-      expect.objectContaining({ nodeId: ANCHOR, uri: URI, region: 'iad' }),
-    );
+    expect(nodeDAO.registerAnchor).toHaveBeenCalledWith(expect.objectContaining({ nodeId: ANCHOR, uri: URI, region: 'iad' }));
     expect(nodeDAO.evictOverLimit).toHaveBeenCalledWith(1000);
     expect(nodeDAO.countAll).toHaveBeenCalled();
   });
@@ -107,9 +107,7 @@ describe('NodeService registration', () => {
     const { service } = setup();
 
     await expect(service.registerAnchorOrVnode({ node_id: 'short', uri: URI })).rejects.toThrow(BadRequestError);
-    await expect(service.registerAnchorOrVnode({ node_id: ANCHOR, uri: 'http://plain.example.com' })).rejects.toThrow(
-      BadRequestError,
-    );
+    await expect(service.registerAnchorOrVnode({ node_id: ANCHOR, uri: 'http://plain.example.com' })).rejects.toThrow(BadRequestError);
   });
 
   it('skips certificate verification when no CA key is configured', async () => {
@@ -124,13 +122,13 @@ describe('NodeService registration', () => {
   it('stores the verified certificate for anchor registration', async () => {
     const { service, certService, nodeDAO } = setup();
     certService.getCAPublicKey.mockResolvedValue({} as CryptoKey);
-    const verified = { node_id: ANCHOR, public_key: 'anchor-pub', expires_at: 1999999999 };
+    const verified = { node_id: ANCHOR, public_key: 'anchor-pub', expires_at: 1_999_999_999 };
     certService.verifyCertificate.mockResolvedValue(verified);
 
     await service.registerAnchorOrVnode({ node_id: ANCHOR, uri: URI, certificate: { version: 1 } });
 
     expect(nodeDAO.registerAnchor).toHaveBeenCalledWith(
-      expect.objectContaining({ certJson: JSON.stringify(verified), certExpiresAt: 1999999999 }),
+      expect.objectContaining({ certJson: JSON.stringify(verified), certExpiresAt: 1_999_999_999 }),
     );
   });
 
@@ -139,9 +137,9 @@ describe('NodeService registration', () => {
     certService.getCAPublicKey.mockResolvedValue({} as CryptoKey);
     certService.verifyCertificate.mockResolvedValue({ node_id: VNODE, public_key: 'pk', expires_at: 1 });
 
-    await expect(
-      service.registerAnchorOrVnode({ node_id: ANCHOR, uri: URI, certificate: { version: 1 } }),
-    ).rejects.toThrow(BadRequestError);
+    await expect(service.registerAnchorOrVnode({ node_id: ANCHOR, uri: URI, certificate: { version: 1 } })).rejects.toThrow(
+      BadRequestError,
+    );
   });
 
   it('registers a vnode against its anchor certificate', async () => {
@@ -169,9 +167,9 @@ describe('NodeService registration', () => {
     const { service, certService } = setup();
     certService.getCAPublicKey.mockResolvedValue({} as CryptoKey);
 
-    await expect(
-      service.registerAnchorOrVnode({ node_id: VNODE, uri: URI, anchor_id: ANCHOR, vnode_proof: {} }),
-    ).rejects.toThrow(/register anchor first/);
+    await expect(service.registerAnchorOrVnode({ node_id: VNODE, uri: URI, anchor_id: ANCHOR, vnode_proof: {} })).rejects.toThrow(
+      /register anchor first/,
+    );
   });
 
   it('rejects vnode registration with a bad proof signature', async () => {
@@ -180,9 +178,9 @@ describe('NodeService registration', () => {
     nodeDAO.getAnchorCertJson.mockResolvedValue(JSON.stringify({ public_key: 'anchor-pub' }));
     vnodeService.verifyProof.mockResolvedValue(false);
 
-    await expect(
-      service.registerAnchorOrVnode({ node_id: VNODE, uri: URI, anchor_id: ANCHOR, vnode_proof: {} }),
-    ).rejects.toThrow(/signature verification failed/);
+    await expect(service.registerAnchorOrVnode({ node_id: VNODE, uri: URI, anchor_id: ANCHOR, vnode_proof: {} })).rejects.toThrow(
+      /signature verification failed/,
+    );
   });
 
   it('rejects colliding vnode ids', async () => {
@@ -192,9 +190,9 @@ describe('NodeService registration', () => {
     vnodeDAO.checkCollision.mockResolvedValue(true);
     const proof = { vnode_id: VNODE, anchor_id: ANCHOR, index: 0 };
 
-    await expect(
-      service.registerAnchorOrVnode({ node_id: VNODE, uri: URI, anchor_id: ANCHOR, vnode_proof: proof }),
-    ).rejects.toThrow(/ID_COLLISION/);
+    await expect(service.registerAnchorOrVnode({ node_id: VNODE, uri: URI, anchor_id: ANCHOR, vnode_proof: proof })).rejects.toThrow(
+      /ID_COLLISION/,
+    );
   });
 
   it('counts validated inline vnodes on the anchor', async () => {
@@ -210,12 +208,7 @@ describe('NodeService registration', () => {
       vnodes: [{ vnode_id: VNODE }],
     });
 
-    expect(vnodeService.validateInlineVnodes).toHaveBeenCalledWith(
-      ANCHOR,
-      'anchor-pub',
-      [{ vnode_id: VNODE }],
-      expect.any(Number),
-    );
+    expect(vnodeService.validateInlineVnodes).toHaveBeenCalledWith(ANCHOR, 'anchor-pub', [{ vnode_id: VNODE }], expect.any(Number));
     expect(nodeDAO.setVnodeCount).toHaveBeenCalledWith(ANCHOR, 2);
   });
 });
@@ -360,7 +353,7 @@ describe('NodeService heartbeats', () => {
 describe('NodeService heartbeat CRL piggyback', () => {
   const CRL_JSON = JSON.stringify({
     version: 3,
-    updated_at: 1780000000,
+    updated_at: 1_780_000_000,
     revoked_node_ids: ['c'.repeat(40)],
     signature: 'sig',
   });

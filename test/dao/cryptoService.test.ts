@@ -5,7 +5,10 @@ import type { VNodeProof } from '@chord-dht-tracker/shared';
 function toB64Url(bytes: Uint8Array): string {
   let binary = '';
   for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
+  return btoa(binary)
+    .replaceAll('+', '-')
+    .replaceAll('/', '_')
+    .replace(/={1,2}$/, '');
 }
 
 function toB64Std(bytes: Uint8Array): string {
@@ -64,9 +67,17 @@ describe('CryptoService', () => {
 
   it('loads and caches the CA key, null when unconfigured', async () => {
     const crypto = new CryptoService();
-    await expect(crypto.getCAPublicKey({ CA_PUBLIC_KEY_BASE64: { get: async () => null } })).resolves.toBeNull();
     await expect(
-      crypto.getCAPublicKey({ CA_PUBLIC_KEY_BASE64: { get: async () => { throw new Error('nope'); } } }),
+      crypto.getCAPublicKey({ CA_PUBLIC_KEY_BASE64: { get: () => Promise.resolve(null as unknown as string) } }),
+    ).resolves.toBeNull();
+    await expect(
+      crypto.getCAPublicKey({
+        CA_PUBLIC_KEY_BASE64: {
+          get: async () => {
+            throw new Error('nope');
+          },
+        },
+      }),
     ).resolves.toBeNull();
 
     const pair = await globalThis.crypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);

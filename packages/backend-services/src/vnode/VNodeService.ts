@@ -1,7 +1,7 @@
 import { CryptoService } from '@chord-dht-tracker/backend-data/crypto';
 import { VNodeDAO } from '@chord-dht-tracker/backend-data/dao';
-import type { D1Queryable } from '@chord-dht-tracker/backend-data/utils';
-import { BadRequestError } from '@chord-dht-tracker/backend-errors';
+import type { D1Queryable } from '@rexezuge/d1';
+import { BadRequestError } from '@rexezuge/errors';
 import { AppConfiguration } from '@chord-dht-tracker/backend-runtime/config';
 import type { ServiceEnv } from '@chord-dht-tracker/backend-runtime/config';
 import { NODE_ID_PATTERN } from '@chord-dht-tracker/shared';
@@ -69,20 +69,20 @@ class VNodeService {
   // validateInlineVnodes verifies an anchor's inline vnodes[] array (anchor
   // registering all its vnodes at once). Invalid entries are skipped; returns
   // the count of accepted vnodes. Enforces the MAX_VNODES_PER_ANCHOR limit.
-  public async validateInlineVnodes(
-    anchorId: string,
-    anchorPubKey: string,
-    entries: unknown[],
-    nowUnix: number,
-  ): Promise<number> {
+  public async validateInlineVnodes(anchorId: string, anchorPubKey: string, entries: unknown[], nowUnix: number): Promise<number> {
     const vnodeDAO = await this.deps.vnodeDAO();
     const limited = entries.slice(0, this.deps.config.getMaxVNodesPerAnchor());
     let validCount = 0;
     for (const entry of limited) {
       const ve = entry as InlineVNodeEntry;
-      if (typeof ve.vnode_id !== 'string' || !NODE_ID_PATTERN.test(ve.vnode_id) || (typeof ve.index !== 'number')) continue;
+      if (typeof ve.vnode_id !== 'string' || !NODE_ID_PATTERN.test(ve.vnode_id) || typeof ve.index !== 'number') continue;
       const proof = ve.proof as VNodeProof | undefined;
-      if (!proof || !(await this.deps.crypto.verifyVNodeProof(proof, anchorPubKey)) || (await vnodeDAO.checkCollision(ve.vnode_id, anchorId))) continue;
+      if (
+        !proof ||
+        !(await this.deps.crypto.verifyVNodeProof(proof, anchorPubKey)) ||
+        (await vnodeDAO.checkCollision(ve.vnode_id, anchorId))
+      )
+        continue;
       await vnodeDAO.upsert({
         vnodeId: ve.vnode_id,
         anchorId,
@@ -98,11 +98,7 @@ class VNodeService {
   // applyBatchedHeartbeats applies per-vnode snapshots piggybacked on an
   // anchor heartbeat (Option B: 1 RPC per interval). Enforces the
   // MAX_VNODES_PER_ANCHOR limit; per-item ownership is enforced by the DAO.
-  public async applyBatchedHeartbeats(
-    anchorId: string,
-    batchRaw: unknown,
-    nowUnix: number,
-  ): Promise<BatchedHeartbeatResult> {
+  public async applyBatchedHeartbeats(anchorId: string, batchRaw: unknown, nowUnix: number): Promise<BatchedHeartbeatResult> {
     if (!Array.isArray(batchRaw)) {
       throw new BadRequestError('vnode_heartbeats must be an array');
     }

@@ -41,7 +41,7 @@ describe('POST /tracker/nodes/:node_id/heartbeat', () => {
     const db = createD1(createStmt({ changes: 1 }));
     const worker = new ChordDHTTrackerWorker();
     const res = await worker.fetch(
-      new Request(HEARTBEAT_URL, { method: 'POST' }),
+      new Request(HEARTBEAT_URL, { method: 'POST', headers: { 'Content-Length': '0' } }),
       createEnv(db),
       {} as ExecutionContext,
     );
@@ -68,10 +68,7 @@ describe('POST /tracker/nodes/:node_id/heartbeat', () => {
   });
 
   it('persists topology for a registered vnode heartbeat', async () => {
-    const db = createD1(
-      createStmt({ changes: 0 }),
-      createStmt({ changes: 1 }),
-    );
+    const db = createD1(createStmt({ changes: 0 }), createStmt({ changes: 1 }));
     const worker = new ChordDHTTrackerWorker();
     const res = await worker.fetch(
       new Request(HEARTBEAT_URL, {
@@ -98,7 +95,7 @@ describe('POST /tracker/nodes/:node_id/heartbeat', () => {
     const db = createD1();
     const worker = new ChordDHTTrackerWorker();
     const res = await worker.fetch(
-      new Request('http://localhost/tracker/nodes/not-a-valid-id/heartbeat', { method: 'POST' }),
+      new Request('http://localhost/tracker/nodes/not-a-valid-id/heartbeat', { method: 'POST', headers: { 'Content-Length': '0' } }),
       createEnv(db),
       {} as ExecutionContext,
     );
@@ -112,7 +109,7 @@ describe('POST /tracker/nodes/:node_id/heartbeat', () => {
     const db = createD1();
     const worker = new ChordDHTTrackerWorker();
     const res = await worker.fetch(
-      new Request(HEARTBEAT_URL, { method: 'POST' }),
+      new Request(HEARTBEAT_URL, { method: 'POST', headers: { 'Content-Length': '0' } }),
       createEnv(db, false),
       {} as ExecutionContext,
     );
@@ -165,11 +162,7 @@ describe('POST /tracker/nodes/:node_id/heartbeat', () => {
   it('reports unknown vnodes per-item without failing owned updates', async () => {
     const vnodeA = 'b'.repeat(40);
     const unknown = 'd'.repeat(40);
-    const db = createD1(
-      createStmt({ changes: 1 }),
-      createStmt({ allResults: [{ vnode_id: vnodeA }] }),
-      createStmt({ changes: 1 }),
-    );
+    const db = createD1(createStmt({ changes: 1 }), createStmt({ allResults: [{ vnode_id: vnodeA }] }), createStmt({ changes: 1 }));
     const worker = new ChordDHTTrackerWorker();
     const res = await worker.fetch(
       new Request(HEARTBEAT_URL, {
@@ -259,7 +252,7 @@ describe('POST /tracker/nodes/:node_id/heartbeat', () => {
   it('inlines the CRL when the client crl_version is stale', async () => {
     const crlJson = JSON.stringify({
       version: 2,
-      updated_at: 1780000000,
+      updated_at: 1_780_000_000,
       revoked_node_ids: [],
       signature: 'sig',
     });

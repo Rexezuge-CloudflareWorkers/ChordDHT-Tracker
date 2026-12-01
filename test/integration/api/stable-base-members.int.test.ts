@@ -19,7 +19,7 @@ interface StableBaseBody {
   degraded: boolean;
   emergency: boolean;
   emergency_threshold: number;
-  members: { node_id: string; uri: string; registered: boolean; live: boolean }[];
+  members: { node_id: string; uri: string; registered: boolean; live: boolean; status: string | null; last_seen: string | null }[];
 }
 
 let testEnv: IntegrationEnv;
@@ -66,9 +66,7 @@ describe('GET /tracker/stable_base with configured members', () => {
     const staleUri = MEMBER_URIS[0]!;
     const staleId = await uriNodeId(staleUri);
     const staleIso = new Date(Date.now() - 3600 * 1000).toISOString();
-    await testEnv.DB.prepare('UPDATE nodes SET last_seen = ?, status = ? WHERE node_id = ?')
-      .bind(staleIso, 'ACTIVE', staleId)
-      .run();
+    await testEnv.DB.prepare('UPDATE nodes SET last_seen = ?, status = ? WHERE node_id = ?').bind(staleIso, 'ACTIVE', staleId).run();
     const body = await readStableBase();
     expect(body.live_count).toBe(6);
     const member = body.members.find((m) => m.node_id === staleId);

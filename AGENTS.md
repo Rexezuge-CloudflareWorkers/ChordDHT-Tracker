@@ -6,9 +6,9 @@ Guidance for agents working in ChordDHT-Tracker. This is the global index — fo
 
 ChordDHT-Tracker is a Cloudflare Worker API that tracks nodes in a Chord DHT (Distributed Hash Table) ring, with a Vite React management UI in a pnpm workspace (`@chord-dht-tracker/monorepo`, `packageManager: pnpm@11.2.2`, workspaces `apps/*` + `packages/*`). The API provides endpoints for node registration, heartbeats, seed discovery, ring statistics, vnode policy, and v5.0 stable-base monitoring.
 
-- **Core**: `apps/api` serves Hono routes and the SPA shell; hourly stale cleanup runs via the `CRON_TASKS` DO (`StaleCleanupWorker` via `TaskRegistry` in `apps/background`) — see `apps/api/AGENTS.md` and `apps/background/AGENTS.md`.
+- **Core**: `apps/api` serves the tracker API (the kit's `createApiApp` over the shared `@chord-dht-tracker/contracts`) and the SPA shell; hourly stale cleanup runs via the `CRON_TASKS` DO (a kit `CronTasksDurableObject` named `StaleCleanupWorker`, tasks in a kit `TaskRegistry` in `apps/background`) — see `apps/api/AGENTS.md` and `apps/background/AGENTS.md`.
 - **Composition**: per-request DI via `createRequestScope(env)` (`Container` + `Tokens`) from `@chord-dht-tracker/backend-services/composition`; never `new XService(env)` in new code. See `docs/agents/runtime/AGENTS.md`.
-- **Packages**: `packages/shared` (constants, models, schemas, utils), `packages/backend-errors` (error taxonomy), `packages/backend-runtime` (DI + config), `packages/backend-data` (DAOs, crypto, D1 utils), `packages/backend-services` (domain services + composition root). See Index below.
+- **Packages**: `packages/shared` (constants, models, request schemas), `packages/contracts` (the HTTP contract shared with the SPA), `packages/backend-runtime` (`AppConfiguration` over the kit's), `packages/backend-data` (DAOs on the kit's `BaseDAO`, Ed25519 crypto), `packages/backend-services` (domain services + composition root). Errors come from `@rexezuge/errors`. See Index below.
 
 ## Cloudflare Documentation
 
@@ -37,21 +37,22 @@ Plain `pnpm` is canonical (CI uses the `.github/actions/setup-env` composite: `p
 
 ```bash
 pnpm install
-pnpm -r typecheck && pnpm run lint && node scripts/check-god-files.mjs && pnpm run test:coverage && pnpm run test:integration
-pnpm run typecheck   # pnpm -r typecheck + root tsc
-pnpm run test        # vitest run (unit, excludes test/integration)
-pnpm run test:coverage
-pnpm run test:integration
+pnpm run checks:fast   # typecheck + lint + format:check + god-files + migrations verify + locales + spa-shell verify
+pnpm run test:coverage # unit suite with the coverage floor
+pnpm run test:web:coverage # SPA suite (jsdom)
+pnpm run test:integration  # workerd suite; run it file by file on a small machine
+pnpm run typecheck   # pnpm -r typecheck + root tsc (test/ has its own tsconfig)
 pnpm run build       # pnpm -r build; only @chord-dht-tracker/web has a build script
-pnpm run lint        # eslint --fix --quiet . (auto-fixes)
+pnpm run lint        # eslint --fix --quiet .
 pnpm run dev
-pnpm run deploy
-pnpm run typegen
+pnpm run prepare-config  # rexezuge prepare-wrangler: wrangler.template.jsonc to wrangler.jsonc
+pnpm run deploy:dry-run
 pnpm run migrate:local    # local D1
 pnpm run migrate:remote   # production D1
+pnpm exec rexezuge doctor  # conformance against the family manifest
 ```
 
-Notes: `wrangler.template.jsonc` is the config template — copy to `wrangler.jsonc` per deployer, no committed `wrangler.jsonc` (see `docs/agents/runtime/AGENTS.md`). God-file guard (`scripts/check-god-files.mjs`, soft 300 / hard 400 LOC) is a strict CI gate (no `continue-on-error`).
+Notes: `wrangler.template.jsonc` is the config template — `rexezuge prepare-wrangler` writes `wrangler.jsonc` from it (no committed `wrangler.jsonc`; see `docs/agents/runtime/AGENTS.md`). The god-file guard is `rexezuge god-files` (soft 300 / hard 400 LOC, strict in CI).
 
 Cloudflare command equivalents:
 
@@ -66,40 +67,18 @@ Run `pnpm run typegen` after changing bindings in Wrangler config.
 ## Architecture
 
 - `apps/api/src/index.ts` exports the default Cloudflare Worker fetch handler using `ChordDHTTrackerWorker`.
-- `apps/api/src/workers/ChordDHTTrackerWorker.ts` registers Hono routes from file-routed endpoint classes (`registerTrackerRoutes`); `onRequest` wraps `/tracker/*` in a D1 session (`x-d1-bookmark` round-trip); `onScheduled` forwards to the `CRON_TASKS` DO stub.
-- `apps/api/src/endpoints/` contains file-routed endpoint classes, one file per HTTP method per route.
-- `apps/api/src/endpoints/IBaseRoute.ts` is the abstract base class all endpoint classes extend (`IBaseRoute<TRequest, TResponse, TEnv>`; validates via `validateRequestInput`, maps `ServiceError` to the `{ Exception: { Type, Message } }` envelope).
-- `apps/api/src/middleware/` — `MiddlewareHandlers` (`adminAuthentication()` middleware, `requireAdmin()` guard).
+- `apps/api/src/workers/ChordDHTTrackerWorker.ts` builds the app with `createApiApp` (hardening, D1 bookmarks for `/tracker/*`, the `/tracker/admin/*` auth surface, `registerContract(trackerContract, …)`, the optional SPA shell) and forwards cron ticks to the `CRON_TASKS` DO through `cronTasksNamespace`.
+- `apps/api/src/handlers/` holds the endpoint logic as plain functions (`nodes.ts`, `tracker.ts`, `crl.ts`, `support.ts`); the worker maps each contract endpoint to one of them. The routes, schemas and OpenAPI document come from `packages/contracts`.
 - Domain logic lives in packages: Web Crypto (cert/CRL verify, admin auth, URI normalise + SHA-1) in `packages/backend-services/src/auth/`; D1 access in `packages/backend-data/src/dao/`; domain types in `packages/shared/src/model/` (`TrackerNodeRecord`, `PublicTrackerNodeRecord`, `NodeInfo`, `HeartbeatBody`, `Certificate`).
 - v5.0 stable-base liveness is on-demand from stored node `last_seen`/`status` (`StableBaseService`); the Worker does not actively ping nodes.
-- `apps/api/src/generated/spa-shell.ts` — auto-generated SPA shell stub (produced by `postinstall`).
+- `apps/api/src/generated/spa-shell.ts` — auto-generated SPA shell stub (written by `rexezuge spa-shell ensure` in `postinstall`, replaced by the web build).
 - `apps/web/` contains the Vite React SPA dashboard.
-- `migrations/` contains D1 migrations.
-- `test/` contains Vitest suites.
+- `migrations/` contains D1 migrations and `migrations.lock.json` (`pnpm run migrations:lock` after adding one).
+- `test/` contains Vitest suites (`test/web` is the SPA half, `test/integration` the workerd half).
 
-## Endpoint File Routing
+## Endpoints And Contracts
 
-Endpoint files mirror the URL path; the filename is the HTTP method in uppercase:
-
-```
-src/endpoints/tracker/health/GET.ts                  → GET /tracker/health
-src/endpoints/tracker/stats/GET.ts                   → GET /tracker/stats
-src/endpoints/tracker/nodes/GET.ts                   → GET /tracker/nodes
-src/endpoints/tracker/nodes/POST.ts                  → POST /tracker/nodes
-src/endpoints/tracker/nodes/seeds/GET.ts             → GET /tracker/nodes/seeds
-src/endpoints/tracker/nodes/[node_id]/GET.ts         → GET /tracker/nodes/:node_id
-src/endpoints/tracker/nodes/[node_id]/DELETE.ts      → DELETE /tracker/nodes/:node_id
-src/endpoints/tracker/nodes/[node_id]/heartbeat/POST.ts → POST /tracker/nodes/:node_id/heartbeat
-src/endpoints/tracker/crl/GET.ts                     → GET /tracker/crl
-src/endpoints/tracker/crl/POST.ts                    → POST /tracker/crl
-src/endpoints/tracker/regions/GET.ts                 → GET /tracker/regions
-src/endpoints/tracker/geo/GET.ts                     → GET /tracker/geo
-src/endpoints/tracker/admin/verify/GET.ts            → GET /tracker/admin/verify
-src/endpoints/tracker/policy/GET.ts                  → GET /tracker/policy
-src/endpoints/tracker/stable_base/GET.ts             → GET /tracker/stable_base
-```
-
-Each endpoint file exports a single class extending `IBaseRoute<TRequest, TResponse, TEnv>`. The worker registers the class directly (`openapi.get(path, RouteClass)`); `handleRequest(request, env, ctx)` returns a plain object (or `ExtendedResponse` for raw bodies/headers).
+Every endpoint is declared once in `packages/contracts/src/contract.ts` (`trackerContract`); the Worker registers it with `registerContract` and the SPA calls it with `createContractClient`. Add an endpoint there, add its handler in `apps/api/src/handlers/`, and map it in the worker. A path with a literal segment (`/tracker/nodes/seeds`) must be declared before its `:param` sibling.
 
 ## API Routes
 
@@ -121,7 +100,7 @@ Each endpoint file exports a single class extending `IBaseRoute<TRequest, TRespo
 
 `GET /tracker/nodes` and `GET /tracker/nodes/:node_id` mask all fields except `node_id` for unauthenticated requests. Pass `Authorization: Bearer <ADMIN_SECRET>` to receive full records.
 
-Errors use the `{ Exception: { Type, Message } }` envelope with the error's own status code (`BadRequest` 400, `Unauthorized` 401, `NotFound` 404, `Conflict` 409, `RateLimited` 429, `ServiceUnavailable` 503, `InternalServerError` 500).
+Errors use the `{ Exception: { Type, Message } }` envelope with the error's own status code (`BadRequest` 400, `Unauthorized` 401, `NotFound` 404, `Conflict` 409, `UnsupportedMediaType` 415, `PayloadTooLarge` 413, `RateLimited` 429, `ServiceUnavailable` 503, `DatabaseError` / `InternalError` 500). A 5xx never carries its own message; a retryable D1 failure is a 503.
 
 ## Node IDs
 
@@ -144,9 +123,9 @@ Node IDs must be 40-character lowercase hexadecimal strings (SHA-1 hash). The re
 | Area                                             | Guide                                                    |
 | ------------------------------------------------ | -------------------------------------------------------- |
 | API worker, auth, routes                         | `apps/api/AGENTS.md`                                     |
-| Background worker, cron tasks                      | `apps/background/AGENTS.md`                              |
+| Background worker, cron tasks                    | `apps/background/AGENTS.md`                              |
 | Web SPA, dashboard                               | `apps/web/AGENTS.md`                                     |
-| Error taxonomy                                   | `packages/backend-errors/AGENTS.md`                      |
+| HTTP contracts (shared with the SPA)             | `packages/contracts/AGENTS.md`                           |
 | DI, config, bindings                             | `packages/backend-runtime/AGENTS.md`                     |
 | Shared constants, models, schemas, utils         | `packages/shared/AGENTS.md`                              |
 | Bindings, wrangler, env vars                     | `docs/agents/runtime/AGENTS.md`                          |
@@ -160,7 +139,23 @@ Update the scoped sub-guide as part of any change that adds, removes, or renames
 - Routes → `apps/api/AGENTS.md`
 - Cron tasks/phases → `apps/background/AGENTS.md` (`src/scheduled/`; `TaskRegistry.ts`, add tasks there, not in the worker)
 - Web UI → `apps/web/AGENTS.md`
-- Errors → `packages/backend-errors/AGENTS.md`
+- Contracts / endpoints → `packages/contracts/AGENTS.md` + `apps/api/AGENTS.md`
 - DI, config, env vars, bindings → `docs/agents/runtime/AGENTS.md` + `packages/backend-runtime/AGENTS.md`
 - Shared constants/models/schemas/utils → `packages/shared/AGENTS.md`
 - Tests, thresholds, mocks → `docs/agents/testing/AGENTS.md`
+
+## SDK conventions
+
+This repo follows the family SDK: [design charter](https://github.com/Rexezuge-CloudflareWorkers/SDK/blob/main/docs/design-charter.md) and [conventions](https://github.com/Rexezuge-CloudflareWorkers/SDK/blob/main/docs/conventions.md). `.rexezuge.jsonc` is the manifest (features, layers, coverage floor); `pnpm exec rexezuge doctor` checks the repo against it. CI, CD, the version update and the upstream sync are thin callers of the SDK's reusable workflows (repository dispatch type `upstream-sync`); `backup-main.yml` is a hand-kept caller because it is secrets-gated. `// TODO(sdk): …` marks a workaround for an SDK gap.
+
+The Worker is the kit's `createApiApp` (`apps/api/src/workers/ChordDHTTrackerWorker.ts`). Its choices are security decisions worth knowing before changing them:
+
+- **There is no cookie and no Cloudflare Access surface.** DHT nodes are non-browser clients that call `/tracker/*` with no credentials; registration may carry a CA-signed certificate (verified by the service) and a CRL upload is accepted only with a valid CA signature. The dashboard unlocks full node data with `Authorization: Bearer <ADMIN_SECRET>`, held in memory by the SPA. Nothing is ambient, so the kit's origin guard (default scope `/user/*`, which this Worker does not serve) has nothing to defend and is left at its default; nodes send no `Origin`.
+- **`/tracker/admin/*` is fail-closed** through `apiKeyAuth` over `AuthService.isAdmin` (constant-time, `UNCONFIGURED` never accepted). The list and detail endpoints are public and mask every field but `node_id` unless the header is valid.
+- **Guards on `/tracker/*`:** JSON-only mutations (`415`; a body-less mutation must declare `Content-Length: 0`), a 1 MiB body ceiling (`413`), the kit method list. No guard is disabled or excluded anywhere.
+- **Responses:** every `/tracker/` response is `Cache-Control: no-store`; security headers and an `X-Request-Id` are on every response; CSP is the kit's strict default (`script-src 'self'`). There is no CORS: browsers reach the tracker same-origin (the Pages proxy forwards `/tracker/*`).
+- **Known gap, not changed by the adoption:** `DELETE /tracker/nodes/:node_id` has no authentication (any caller can deregister any node; the node re-registers on its next heartbeat). Closing it needs a node-signed request and a client change.
+- **Logging** goes through the kit (`createLogger` and the request logger); redaction is the kit default and no node secret or token is logged.
+- **No application-level encryption exists to converge.** No column holds a secret, so there is no `EncryptedDAO` use. Adding at-rest encryption would be a new feature, not an adoption.
+- **Cron:** `StaleNodeCleanupTask` is a kit `AbstractScheduledTask`, not an `AbstractPruningTask` (it deletes from two tables, then orphans, then recounts). The repo records no run history, so there is no `BackgroundTaskRunDAO` and no `background_task_runs` table.
+- **Web:** `CurrentUserGate` / `useCurrentUser` do not apply (there is no `/user/me`; the dashboard is public with an optional admin token).

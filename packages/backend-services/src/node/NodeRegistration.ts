@@ -1,5 +1,5 @@
 import type { NodeDAO, VNodeDAO } from '@chord-dht-tracker/backend-data/dao';
-import { BadRequestError, NotFoundError } from '@chord-dht-tracker/backend-errors';
+import { BadRequestError, NotFoundError } from '@rexezuge/errors';
 import type { AppConfiguration } from '@chord-dht-tracker/backend-runtime/config';
 import { NODE_ID_PATTERN } from '@chord-dht-tracker/shared';
 import type { Certificate, VNodeProof } from '@chord-dht-tracker/shared';
@@ -62,9 +62,7 @@ class NodeRegistration {
       try {
         verified = await certService.verifyCertificate(input.certificate, caKey);
       } catch (error: unknown) {
-        throw new BadRequestError(
-          `Certificate verification failed: ${error instanceof Error ? error.message : String(error)}`,
-        );
+        throw new BadRequestError(`Certificate verification failed: ${error instanceof Error ? error.message : String(error)}`);
       }
       if (verified.node_id !== node_id) {
         throw new BadRequestError('Certificate node_id does not match request node_id');
@@ -76,8 +74,7 @@ class NodeRegistration {
 
     const anchorId = input.anchor_id;
     const proofRaw = input.vnode_proof;
-    const isVNode =
-      typeof anchorId === 'string' && NODE_ID_PATTERN.test(anchorId) && proofRaw !== null && typeof proofRaw === 'object';
+    const isVNode = typeof anchorId === 'string' && NODE_ID_PATTERN.test(anchorId) && proofRaw !== null && typeof proofRaw === 'object';
     const nodeDAO = await this.deps.nodeDAO();
     const vnodeDAO = await this.deps.vnodeDAO();
     const vnodeService = await this.deps.vnodeService();
@@ -149,7 +146,7 @@ class NodeRegistration {
       return { deregistered: true, node_id: nodeId };
     }
     const anchorId = await vnodeDAO.findAnchorIdByVnodeId(nodeId);
-    if (!anchorId || ((await vnodeDAO.deleteById(nodeId)) === 0)) throw new NotFoundError(`Node ${nodeId} not found`);
+    if (!anchorId || (await vnodeDAO.deleteById(nodeId)) === 0) throw new NotFoundError(`Node ${nodeId} not found`);
     await nodeDAO.setVnodeCount(anchorId, await vnodeDAO.countByAnchor(anchorId));
     return { deregistered: true, node_id: nodeId };
   }

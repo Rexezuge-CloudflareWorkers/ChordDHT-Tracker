@@ -11,15 +11,16 @@ beforeEach(() => {
 describe('GET /tracker/regions', () => {
   it('returns region counts mapped by region', async () => {
     const db = createD1(
-      okStmt({ allResults: [{ region: 'iad', count: 3 }, { region: 'lhr', count: 1 }] }),
+      okStmt({
+        allResults: [
+          { region: 'iad', count: 3 },
+          { region: 'lhr', count: 1 },
+        ],
+      }),
     );
 
     const worker = new ChordDHTTrackerWorker();
-    const res = await worker.fetch(
-      new Request('http://localhost/tracker/regions'),
-      createEnv(db),
-      {} as ExecutionContext,
-    );
+    const res = await worker.fetch(new Request('http://localhost/tracker/regions'), createEnv(db), {} as ExecutionContext);
 
     expect(res.status).toBe(200);
     const body = (await res.json()) as { regions: Record<string, number> };
@@ -30,11 +31,7 @@ describe('GET /tracker/regions', () => {
     const db = createD1(okStmt({ allResults: [] }));
 
     const worker = new ChordDHTTrackerWorker();
-    const res = await worker.fetch(
-      new Request('http://localhost/tracker/regions'),
-      createEnv(db),
-      {} as ExecutionContext,
-    );
+    const res = await worker.fetch(new Request('http://localhost/tracker/regions'), createEnv(db), {} as ExecutionContext);
 
     expect(res.status).toBe(200);
     const body = (await res.json()) as { regions: Record<string, number> };
@@ -46,11 +43,7 @@ describe('GET /tracker/regions', () => {
     const db = createD1(stmt);
 
     const worker = new ChordDHTTrackerWorker();
-    const res = await worker.fetch(
-      new Request('http://localhost/tracker/regions'),
-      createEnv(db),
-      {} as ExecutionContext,
-    );
+    const res = await worker.fetch(new Request('http://localhost/tracker/regions'), createEnv(db), {} as ExecutionContext);
 
     expect(res.status).toBe(200);
     const calls = (db.prepare as unknown as ReturnType<typeof vi.fn>).mock.calls as unknown as string[][];

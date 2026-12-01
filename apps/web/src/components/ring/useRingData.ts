@@ -20,11 +20,7 @@ export interface RingData {
   hoveredNode: TrackerNodeRecord | undefined;
 }
 
-export function useRingData(
-  nodes: TrackerNodeRecord[],
-  isAdmin: boolean,
-  hoveredNodeId: string | null,
-): RingData {
+export function useRingData(nodes: TrackerNodeRecord[], isAdmin: boolean, hoveredNodeId: string | null): RingData {
   return useMemo(() => {
     const nodeIdSet = new Set(nodes.map((n) => n.node_id));
     const angleMap = new Map<string, number>(nodes.map((n) => [n.node_id, nodeIdToAngle(n.node_id)]));

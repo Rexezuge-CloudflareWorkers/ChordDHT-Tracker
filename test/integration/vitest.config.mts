@@ -1,78 +1,30 @@
-import { defineConfig } from 'vitest/config';
-import { cloudflareTest, cloudflarePool } from '@cloudflare/vitest-pool-workers';
+import { cloudflarePool, cloudflareTest } from '@cloudflare/vitest-pool-workers';
+import { defineIntegrationVitestConfig } from '@rexezuge/tooling/vitest-integration';
+import type { Pool } from 'vitest/node';
+import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { readFileSync, readdirSync } from 'node:fs';
-import { resolve } from 'node:path';
 
-const apiSrcPath = fileURLToPath(new URL('../../apps/api/src', import.meta.url));
-const backgroundSrcPath = fileURLToPath(new URL('../../apps/background/src', import.meta.url));
-const backendDataSrcPath = fileURLToPath(new URL('../../packages/backend-data/src', import.meta.url));
-const backendErrorsSrcPath = fileURLToPath(new URL('../../packages/backend-errors/src', import.meta.url));
-const backendRuntimeSrcPath = fileURLToPath(new URL('../../packages/backend-runtime/src', import.meta.url));
-const backendServicesSrcPath = fileURLToPath(new URL('../../packages/backend-services/src', import.meta.url));
-const sharedSrcPath = fileURLToPath(new URL('../../packages/shared/src', import.meta.url));
+const migrationsDir = fileURLToPath(new URL('../../migrations/', import.meta.url));
+const migrationSql = readdirSync(migrationsDir)
+  .filter((file) => file.endsWith('.sql'))
+  .sort()
+  .map((file) => readFileSync(`${migrationsDir}${file}`, 'utf8'))
+  .join('\n\n');
 
-const migrationsDir = resolve(fileURLToPath(new URL('../../migrations', import.meta.url)));
-const migrationFiles = readdirSync(migrationsDir).filter((f) => f.endsWith('.sql')).sort();
-const migrationSql = migrationFiles.map((f) => readFileSync(resolve(migrationsDir, f), 'utf-8')).join('\n\n');
+const wrangler = { configPath: './test/integration/wrangler.test.jsonc' };
 
-export default defineConfig({
-  define: {
-    __INTEGRATION_MIGRATION_SQL__: JSON.stringify(migrationSql),
-  },
-  plugins: [
-    cloudflareTest({
-      wrangler: {
-        configPath: './test/integration/wrangler.test.jsonc',
-      },
-    }),
-  ],
-  test: {
-    globals: true,
-    include: ['test/integration/**/*.int.test.ts'],
-    coverage: {
-      provider: 'v8',
-      reporter: ['text', 'lcov', 'html'],
-      reportsDirectory: './coverage-integration',
-      include: [
-        'apps/api/src/**/*.ts',
-        'apps/background/src/**/*.ts',
-        'packages/**/src/**/*.ts',
-      ],
-      exclude: [
-        '**/*.test.ts',
-        '**/*.int.test.ts',
-        '**/*.d.ts',
-        '**/index.ts',
-        '**/types.d.ts',
-      ],
-      // NOTE: V8 coverage instrumentation is not functional with @cloudflare/vitest-pool-workers
-      // because the Cloudflare Workers sandbox does not expose node:inspector/promises.
-      // Run `pnpm run test:integration` (without --coverage) for integration testing.
-      // Coverage thresholds are omitted intentionally — they would always fail at 0%.
-    },
-    pool: cloudflarePool({
-      wrangler: {
-        configPath: './test/integration/wrangler.test.jsonc',
-      },
-    }),
-  },
-  ssr: {
-    noExternal: [
-      'hono',
-      'chanfana',
-      '@chord-dht-tracker',
-    ],
-  },
-  resolve: {
-    alias: [
-      { find: '@chord-dht-tracker/background', replacement: backgroundSrcPath },
-      { find: '@chord-dht-tracker/backend-data', replacement: backendDataSrcPath },
-      { find: '@chord-dht-tracker/backend-errors', replacement: backendErrorsSrcPath },
-      { find: '@chord-dht-tracker/backend-runtime', replacement: backendRuntimeSrcPath },
-      { find: '@chord-dht-tracker/backend-services', replacement: backendServicesSrcPath },
-      { find: '@chord-dht-tracker/shared', replacement: sharedSrcPath },
-      { find: /^@\//, replacement: `${apiSrcPath}/` },
-    ],
-  },
+/**
+The workerd integration suite: the worker, D1 and the migrations, run by the Cloudflare pool.
+
+Workspace aliases come from the kit factory. V8 coverage is not available under the pool (the sandbox exposes no
+`node:inspector`), so there are no integration thresholds; run `pnpm run test:integration` without `--coverage`.
+*/
+export default defineIntegrationVitestConfig({
+  scope: '@chord-dht-tracker',
+  root: new URL('../../', import.meta.url).href,
+  define: { __INTEGRATION_MIGRATION_SQL__: JSON.stringify(migrationSql) },
+  plugins: [cloudflareTest({ wrangler })],
+  // TODO(sdk): the factory types `pool` as vitest's `Pool`, but `cloudflarePool()` returns a `PoolRunnerInitializer`.
+  pool: cloudflarePool({ wrangler }) as unknown as Pool,
+  ssrNoExternal: ['hono', 'chanfana', '@chord-dht-tracker', '@rexezuge'],
 });

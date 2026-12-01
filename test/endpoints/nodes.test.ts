@@ -27,7 +27,7 @@ const node = {
 describe('POST /tracker/nodes', () => {
   it('registers a new node and returns the node count', async () => {
     const db = createD1(
-      createStmt({ changes: 1 }),                // INSERT
+      createStmt({ changes: 1 }), // INSERT
       createStmt({ firstResult: { count: 1 } }), // evictOverLimit COUNT
       createStmt({ firstResult: { count: 1 } }), // response COUNT
     );
@@ -215,16 +215,12 @@ describe('GET /tracker/nodes/seeds', () => {
       { node_id: 'b'.repeat(40), uri: 'https://node2.example.com' },
     ];
     const db = createD1(
-      createStmt({ allResults: seeds }),          // SELECT seeds
+      createStmt({ allResults: seeds }), // SELECT seeds
       createStmt({ firstResult: { count: 5 } }), // total_known COUNT
     );
 
     const worker = new ChordDHTTrackerWorker();
-    const res = await worker.fetch(
-      new Request('http://localhost/tracker/nodes/seeds?count=2'),
-      createEnv(db),
-      {} as ExecutionContext,
-    );
+    const res = await worker.fetch(new Request('http://localhost/tracker/nodes/seeds?count=2'), createEnv(db), {} as ExecutionContext);
 
     expect(res.status).toBe(200);
     const body = (await res.json()) as { seeds: typeof seeds; total_known: number; note: string };
@@ -234,17 +230,10 @@ describe('GET /tracker/nodes/seeds', () => {
   });
 
   it('returns an empty seeds array when no nodes are registered', async () => {
-    const db = createD1(
-      createStmt({ allResults: [] }),
-      createStmt({ firstResult: { count: 0 } }),
-    );
+    const db = createD1(createStmt({ allResults: [] }), createStmt({ firstResult: { count: 0 } }));
 
     const worker = new ChordDHTTrackerWorker();
-    const res = await worker.fetch(
-      new Request('http://localhost/tracker/nodes/seeds'),
-      createEnv(db),
-      {} as ExecutionContext,
-    );
+    const res = await worker.fetch(new Request('http://localhost/tracker/nodes/seeds'), createEnv(db), {} as ExecutionContext);
 
     expect(res.status).toBe(200);
     const body = (await res.json()) as { seeds: unknown[]; total_known: number };
@@ -259,11 +248,7 @@ describe('GET /tracker/nodes/seeds', () => {
 
     const before = Date.now();
     const worker = new ChordDHTTrackerWorker();
-    const res = await worker.fetch(
-      new Request('http://localhost/tracker/nodes/seeds'),
-      createEnv(db),
-      {} as ExecutionContext,
-    );
+    const res = await worker.fetch(new Request('http://localhost/tracker/nodes/seeds'), createEnv(db), {} as ExecutionContext);
     const after = Date.now();
 
     expect(res.status).toBe(200);
@@ -273,8 +258,8 @@ describe('GET /tracker/nodes/seeds', () => {
     // Default threshold is 600s: cutoff must be older than the 300s quiet
     // interval ago, within the request window.
     expect(cutoff).toBeLessThanOrEqual(before - 300_000);
-    expect(cutoff).toBeGreaterThanOrEqual(after - 600_000 - 5_000);
-    expect(cutoff).toBeLessThanOrEqual(before - 600_000 + 5_000);
+    expect(cutoff).toBeGreaterThanOrEqual(after - 600_000 - 5000);
+    expect(cutoff).toBeLessThanOrEqual(before - 600_000 + 5000);
   });
 });
 
@@ -282,20 +267,13 @@ describe('GET /tracker/nodes/seeds', () => {
 
 describe('GET /tracker/nodes', () => {
   it('returns a paginated list of nodes', async () => {
-    const db = createD1(
-      createStmt({ allResults: [node] }),
-      createStmt({ firstResult: { count: 1 } }),
-    );
+    const db = createD1(createStmt({ allResults: [node] }), createStmt({ firstResult: { count: 1 } }));
 
     const worker = new ChordDHTTrackerWorker();
-    const res = await worker.fetch(
-      new Request('http://localhost/tracker/nodes?limit=10&offset=0'),
-      createEnv(db),
-      {} as ExecutionContext,
-    );
+    const res = await worker.fetch(new Request('http://localhost/tracker/nodes?limit=10&offset=0'), createEnv(db), {} as ExecutionContext);
 
     expect(res.status).toBe(200);
-    const body = (await res.json()) as { nodes: typeof node[]; total: number; limit: number; offset: number };
+    const body = (await res.json()) as { nodes: (typeof node)[]; total: number; limit: number; offset: number };
     expect(body.nodes).toHaveLength(1);
     expect(body.total).toBe(1);
     expect(body.limit).toBe(10);
@@ -303,17 +281,10 @@ describe('GET /tracker/nodes', () => {
   });
 
   it('filters by status when the query parameter is provided', async () => {
-    const db = createD1(
-      createStmt({ allResults: [node] }),
-      createStmt({ firstResult: { count: 1 } }),
-    );
+    const db = createD1(createStmt({ allResults: [node] }), createStmt({ firstResult: { count: 1 } }));
 
     const worker = new ChordDHTTrackerWorker();
-    const res = await worker.fetch(
-      new Request('http://localhost/tracker/nodes?status=ACTIVE'),
-      createEnv(db),
-      {} as ExecutionContext,
-    );
+    const res = await worker.fetch(new Request('http://localhost/tracker/nodes?status=ACTIVE'), createEnv(db), {} as ExecutionContext);
 
     expect(res.status).toBe(200);
     // Verify the status filter was passed to D1
@@ -337,8 +308,8 @@ describe('GET /tracker/nodes', () => {
       anchor_id: VALID_NODE_ID,
       vnode_index: 1,
       status: 'ACTIVE',
-      last_seen: 1780000000,
-      joined_at: 1780000000,
+      last_seen: 1_780_000_000,
+      joined_at: 1_780_000_000,
       report_count: 3,
       successor_id: 'c'.repeat(40),
       predecessor_id: VALID_NODE_ID,
@@ -425,11 +396,7 @@ describe('GET /tracker/nodes/:node_id', () => {
   it('returns 404 for an unknown node_id', async () => {
     const db = createD1(createStmt({ firstResult: null }));
     const worker = new ChordDHTTrackerWorker();
-    const res = await worker.fetch(
-      new Request(`http://localhost/tracker/nodes/${VALID_NODE_ID}`),
-      createEnv(db),
-      {} as ExecutionContext,
-    );
+    const res = await worker.fetch(new Request(`http://localhost/tracker/nodes/${VALID_NODE_ID}`), createEnv(db), {} as ExecutionContext);
 
     expect(res.status).toBe(404);
     const body = (await res.json()) as { Exception: { Type: string; Message: string } };
@@ -439,11 +406,7 @@ describe('GET /tracker/nodes/:node_id', () => {
   it('returns 400 for an invalid node_id format in the path', async () => {
     const db = createD1();
     const worker = new ChordDHTTrackerWorker();
-    const res = await worker.fetch(
-      new Request('http://localhost/tracker/nodes/not-valid'),
-      createEnv(db),
-      {} as ExecutionContext,
-    );
+    const res = await worker.fetch(new Request('http://localhost/tracker/nodes/not-valid'), createEnv(db), {} as ExecutionContext);
 
     expect(res.status).toBe(400);
   });

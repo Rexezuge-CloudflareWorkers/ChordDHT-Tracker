@@ -10,11 +10,7 @@ beforeEach(() => {
 describe('GET /tracker/geo', () => {
   it('returns null region and country without Cloudflare context', async () => {
     const worker = new ChordDHTTrackerWorker();
-    const res = await worker.fetch(
-      new Request('http://localhost/tracker/geo'),
-      createEnv(createD1()),
-      {} as ExecutionContext,
-    );
+    const res = await worker.fetch(new Request('http://localhost/tracker/geo'), createEnv(createD1()), {} as ExecutionContext);
 
     expect(res.status).toBe(200);
     const body = (await res.json()) as { region: unknown; country: unknown };

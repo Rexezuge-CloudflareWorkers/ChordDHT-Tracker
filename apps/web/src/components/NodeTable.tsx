@@ -12,24 +12,11 @@ interface Props {
   emptyMessage?: string;
 }
 
-export function NodeTable({
-  nodes,
-  selectedNodeId,
-  onNodeSelect,
-  isAdmin,
-  staleCutoff,
-  emptyMessage = 'No nodes registered',
-}: Props) {
-  const sorted = [...nodes].sort(
-    (a, b) => new Date(b.last_seen ?? 0).getTime() - new Date(a.last_seen ?? 0).getTime(),
-  );
+export function NodeTable({ nodes, selectedNodeId, onNodeSelect, isAdmin, staleCutoff, emptyMessage = 'No nodes registered' }: Props) {
+  const sorted = [...nodes].sort((a, b) => new Date(b.last_seen ?? 0).getTime() - new Date(a.last_seen ?? 0).getTime());
 
   if (sorted.length === 0) {
-    return (
-      <div className="flex items-center justify-center flex-1 text-gray-500 text-sm">
-        {emptyMessage}
-      </div>
-    );
+    return <div className="flex items-center justify-center flex-1 text-gray-500 text-sm">{emptyMessage}</div>;
   }
 
   return (
@@ -65,45 +52,41 @@ export function NodeTable({
               >
                 <td className="py-2 pr-4 font-mono text-xs text-gray-300 whitespace-nowrap">
                   {truncateNodeId(node.node_id)}
-                  {node.is_vnode && (
-                    <span className="ml-1 font-sans text-[10px] uppercase tracking-wide text-indigo-400">vnode</span>
-                  )}
+                  {node.is_vnode && <span className="ml-1 font-sans text-[10px] uppercase tracking-wide text-indigo-400">vnode</span>}
                 </td>
                 <td className="py-2 pr-4 text-xs text-gray-400 max-w-40 truncate">
-                  {node.uri === null
-                    ? <span className="font-mono text-gray-600">{'******'}</span>
-                    : node.uri.replace('https://', '')}
+                  {node.uri === null ? <span className="font-mono text-gray-600">{'******'}</span> : node.uri.replace('https://', '')}
                 </td>
                 <td className="py-2 pr-4">
-                  {node.status === null
-                    ? <span className="font-mono text-gray-600">{'******'}</span>
-                    : (
-                      <span
-                        className="px-2 py-0.5 rounded-full text-xs font-medium whitespace-nowrap"
-                        style={{ backgroundColor: `${color}22`, color }}
-                      >
-                        {displayStatus}
-                      </span>
-                    )}
+                  {node.status === null ? (
+                    <span className="font-mono text-gray-600">{'******'}</span>
+                  ) : (
+                    <span
+                      className="px-2 py-0.5 rounded-full text-xs font-medium whitespace-nowrap"
+                      style={{ backgroundColor: `${color}22`, color }}
+                    >
+                      {displayStatus}
+                    </span>
+                  )}
                 </td>
-                {isAdmin && (
-                  <td className="py-2 pr-4 text-xs text-gray-500 whitespace-nowrap">
-                    {node.region ?? '—'}
-                  </td>
-                )}
+                {isAdmin && <td className="py-2 pr-4 text-xs text-gray-500 whitespace-nowrap">{node.region ?? '—'}</td>}
                 {isAdmin && (
                   <td className="py-2 pr-4 text-xs text-gray-500 tabular-nums">
-                    {node.is_vnode
-                      ? <span className="px-1.5 py-0.5 rounded bg-indigo-900/30 text-indigo-300 text-xs">#{node.vnode_index ?? '—'}</span>
-                      : (node.vnode_count ?? 0) > 0
-                      ? <span className="px-1.5 py-0.5 rounded bg-indigo-900/30 text-indigo-300 text-xs">{node.vnode_count}</span>
-                      : '—'}
+                    {node.is_vnode ? (
+                      <span className="px-1.5 py-0.5 rounded bg-indigo-900/30 text-indigo-300 text-xs">#{node.vnode_index ?? '—'}</span>
+                    ) : (node.vnode_count ?? 0) > 0 ? (
+                      <span className="px-1.5 py-0.5 rounded bg-indigo-900/30 text-indigo-300 text-xs">{node.vnode_count}</span>
+                    ) : (
+                      '—'
+                    )}
                   </td>
                 )}
                 <td className="py-2 pr-4 text-xs text-gray-500 whitespace-nowrap">
-                  {node.last_seen === null
-                    ? <span className="font-mono text-gray-600">{'******'}</span>
-                    : formatRelativeTime(node.last_seen)}
+                  {node.last_seen === null ? (
+                    <span className="font-mono text-gray-600">{'******'}</span>
+                  ) : (
+                    formatRelativeTime(node.last_seen)
+                  )}
                 </td>
                 <td className="py-2 text-xs text-gray-500 tabular-nums">
                   {node.report_count === null ? <span className="font-mono text-gray-600">{'******'}</span> : node.report_count}

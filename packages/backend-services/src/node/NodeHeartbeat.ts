@@ -1,5 +1,5 @@
 import type { CrlDAO, NodeDAO, VNodeDAO } from '@chord-dht-tracker/backend-data/dao';
-import { BadRequestError, NotFoundError } from '@chord-dht-tracker/backend-errors';
+import { BadRequestError, NotFoundError } from '@rexezuge/errors';
 import { NODE_ID_PATTERN } from '@chord-dht-tracker/shared';
 import type { HeartbeatBody } from '@chord-dht-tracker/shared';
 import type { VNodeService } from '../vnode/VNodeService';

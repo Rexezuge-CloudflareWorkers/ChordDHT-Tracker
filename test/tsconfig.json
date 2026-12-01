@@ -1,7 +1,35 @@
 {
   "extends": "../tsconfig.json",
   "compilerOptions": {
-    "types": ["vitest/globals"]
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "jsx": "react-jsx",
+    "types": ["vitest/globals", "node", "@testing-library/jest-dom", "vite/client"],
+    "paths": {
+      "@/*": ["../apps/api/src/*"],
+      "@chord-dht-tracker/background": ["../apps/background/src"],
+      "@chord-dht-tracker/background/*": ["../apps/background/src/*"],
+      "@chord-dht-tracker/backend-data": ["../packages/backend-data/src"],
+      "@chord-dht-tracker/backend-data/*": ["../packages/backend-data/src/*"],
+      "@chord-dht-tracker/backend-runtime": ["../packages/backend-runtime/src"],
+      "@chord-dht-tracker/backend-runtime/*": ["../packages/backend-runtime/src/*"],
+      "@chord-dht-tracker/backend-services": ["../packages/backend-services/src"],
+      "@chord-dht-tracker/backend-services/*": ["../packages/backend-services/src/*"],
+      "@chord-dht-tracker/contracts": ["../packages/contracts/src"],
+      "@chord-dht-tracker/contracts/*": ["../packages/contracts/src/*"],
+      "@chord-dht-tracker/shared": ["../packages/shared/src"],
+      "@chord-dht-tracker/shared/*": ["../packages/shared/src/*"],
+      "@chord-dht-tracker/web": ["../apps/web/src"],
+      "@chord-dht-tracker/web/*": ["../apps/web/src/*"]
+    }
   },
-  "include": ["**/*.ts", "../apps/api/src/**/*.ts", "../worker-configuration.d.ts"]
+  "include": [
+    "**/*.ts",
+    "**/*.tsx",
+    "../apps/api/src/**/*.ts",
+    "../apps/web/src/**/*.ts",
+    "../apps/web/src/**/*.tsx",
+    "../worker-configuration.d.ts"
+  ],
+  "exclude": ["node_modules", "integration/**"]
 }

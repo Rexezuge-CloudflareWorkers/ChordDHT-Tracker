@@ -1,5 +1,5 @@
 import { CryptoService } from '@chord-dht-tracker/backend-data/crypto';
-import { BadRequestError } from '@chord-dht-tracker/backend-errors';
+import { BadRequestError } from '@rexezuge/errors';
 import type { ServiceEnv } from '@chord-dht-tracker/backend-runtime/config';
 import type { Certificate } from '@chord-dht-tracker/shared';
 

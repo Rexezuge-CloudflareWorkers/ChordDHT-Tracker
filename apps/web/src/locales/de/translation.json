@@ -32,11 +32,10 @@
     "submit": "Anmelden",
     "verifying": "Wird geprüft…",
     "cancel": "Abbrechen",
-    "invalidPassword": "Ungültiges Passwort"
+    "invalidPassword": "Ungültiges Passwort",
+    "unavailable": "Der Tracker ist nicht erreichbar. Versuche es erneut."
   },
   "language": {
-    "label": "Sprache",
-    "english": "English",
-    "german": "Deutsch"
+    "label": "Sprache"
   }
 }

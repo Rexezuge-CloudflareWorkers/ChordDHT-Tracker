@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { BadRequestError } from '@chord-dht-tracker/backend-errors';
+import { BadRequestError } from '@rexezuge/errors';
 import type { ServiceEnv } from '@chord-dht-tracker/backend-runtime/config';
 import { CertService } from '@chord-dht-tracker/backend-services/auth';
 
@@ -10,7 +10,10 @@ const URI = 'https://cert-node.example.com';
 function b64url(bytes: Uint8Array): string {
   let binary = '';
   for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return btoa(binary)
+    .replaceAll('+', '-')
+    .replaceAll('/', '_')
+    .replace(/={1,2}$/, '');
 }
 
 async function generateCA() {
@@ -88,6 +91,7 @@ describe('CertService URI helpers', () => {
   it('hashURI matches SHA-1 of the normalized URI', async () => {
     const { service } = serviceWithCA(null);
 
+    // eslint-disable-next-line sonarjs/hashing -- SHA-1 is the Chord ring identifier hash (protocol compat), not a security digest.
     const expected = createHash('sha1').update('https://example.com').digest('hex');
     await expect(service.hashURI('https://Example.COM/')).resolves.toBe(expected);
   });
@@ -142,10 +146,7 @@ describe('CertService certificate verification', () => {
       service.verifyCertificate(await signedCert(service, keypair.privateKey, { version: 2 }), keypair.publicKey),
     ).rejects.toThrow(/unsupported certificate version/);
     await expect(
-      service.verifyCertificate(
-        await signedCert(service, keypair.privateKey, { node_id: 'ZZZ' }),
-        keypair.publicKey,
-      ),
+      service.verifyCertificate(await signedCert(service, keypair.privateKey, { node_id: 'ZZZ' }), keypair.publicKey),
     ).rejects.toThrow(/40 lowercase hex/);
     await expect(
       service.verifyCertificate(await signedCert(service, keypair.privateKey, { public_key: 'AAA' }), keypair.publicKey),
@@ -168,9 +169,7 @@ describe('CertService certificate verification', () => {
     mismatched.node_id = 'c'.repeat(40);
     // Re-sign so the failure is the binding check, not the signature.
     const reMsg = `chord-cert-v1\nnode_id=${mismatched.node_id}\nuri=${mismatched.uri}\npublic_key=${mismatched.public_key}\nissued_at=${mismatched.issued_at}\nexpires_at=${mismatched.expires_at}`;
-    mismatched.signature = b64url(
-      new Uint8Array(await crypto.subtle.sign({ name: 'Ed25519' }, keypair.privateKey, encoder.encode(reMsg))),
-    );
+    mismatched.signature = b64url(new Uint8Array(await crypto.subtle.sign({ name: 'Ed25519' }, keypair.privateKey, encoder.encode(reMsg))));
     await expect(service.verifyCertificate(mismatched, keypair.publicKey)).rejects.toThrow(/does not match sha1/);
 
     const wrongKey = await signedCert(service, other.keypair.privateKey);
@@ -203,9 +202,9 @@ describe('CertService CRL verification', () => {
     const caKey = (await service.getCAPublicKey())!;
     const revoked = ['b'.repeat(40), 'a'.repeat(40)];
 
-    const msg = service.crlSignedMessage(2, 1780000000, revoked);
+    const msg = service.crlSignedMessage(2, 1_780_000_000, revoked);
     const sig = b64url(new Uint8Array(await crypto.subtle.sign({ name: 'Ed25519' }, keypair.privateKey, msg)));
-    const crl = { version: 2, updated_at: 1780000000, revoked_node_ids: revoked, signature: sig };
+    const crl = { version: 2, updated_at: 1_780_000_000, revoked_node_ids: revoked, signature: sig };
 
     await expect(service.verifyCRL(crl, caKey)).resolves.toBe(true);
     await expect(service.verifyCRL({ ...crl, revoked_node_ids: ['c'.repeat(40)] }, caKey)).resolves.toBe(false);

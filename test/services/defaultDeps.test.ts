@@ -14,9 +14,9 @@ describe('service default dependency factories', () => {
   it('NodeService surfaces unbound CertService', async () => {
     const db = createD1();
     const service = new NodeService(createEnv(db) as unknown as ServiceEnv);
-    await expect(
-      service.registerAnchorOrVnode({ node_id: 'a'.repeat(40), uri: 'https://node.example.com' }),
-    ).rejects.toThrow('CertService is not bound');
+    await expect(service.registerAnchorOrVnode({ node_id: 'a'.repeat(40), uri: 'https://node.example.com' })).rejects.toThrow(
+      'CertService is not bound',
+    );
   });
 
   it('NodeService lists nodes on default DAOs and surfaces unbound collaborators', async () => {
@@ -41,9 +41,9 @@ describe('service default dependency factories', () => {
     const db = createD1(createStmt({ firstResult: null }));
     const service = new CrlService(createEnv(db) as unknown as ServiceEnv);
     await expect(service.getLatest()).rejects.toThrow('No CRL available');
-    await expect(
-      service.upload({ version: 1, updated_at: 1_700_000_000, revoked_node_ids: [], signature: 'sig' }),
-    ).rejects.toThrow('CertService is not bound');
+    await expect(service.upload({ version: 1, updated_at: 1_700_000_000, revoked_node_ids: [], signature: 'sig' })).rejects.toThrow(
+      'CertService is not bound',
+    );
   });
 
   it('StatsService runs on default DAOs against D1', async () => {

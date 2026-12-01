@@ -5,7 +5,7 @@ import { createEnv } from '../mocks/env';
 
 describe('GET /tracker/health', () => {
   it('returns ok status with uptime and timestamp', async () => {
-    const startedAt = new Date(Date.now() - 3600_000).toISOString(); // 1 hour ago
+    const startedAt = new Date(Date.now() - 3_600_000).toISOString(); // 1 hour ago
     const db = createD1(
       createStmt(), // INSERT OR IGNORE into tracker_meta
       createStmt({ firstResult: { value: startedAt } }), // SELECT started_at

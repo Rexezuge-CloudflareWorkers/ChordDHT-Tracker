@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CryptoService } from '@chord-dht-tracker/backend-data/crypto';
 import type { VNodeDAO } from '@chord-dht-tracker/backend-data/dao';
-import { BadRequestError } from '@chord-dht-tracker/backend-errors';
+import { BadRequestError } from '@rexezuge/errors';
 import { AppConfiguration } from '@chord-dht-tracker/backend-runtime/config';
 import type { ServiceEnv } from '@chord-dht-tracker/backend-runtime/config';
 import { VNodeService } from '@chord-dht-tracker/backend-services/vnode';
@@ -137,9 +137,7 @@ describe('VNodeService.applyBatchedHeartbeats', () => {
 
   it('rejects non-array batches', async () => {
     const { service } = setup();
-    await expect(service.applyBatchedHeartbeats(ANCHOR_ID, { vnode_id: VNODE_ID }, NOW_UNIX)).rejects.toBeInstanceOf(
-      BadRequestError,
-    );
+    await expect(service.applyBatchedHeartbeats(ANCHOR_ID, { vnode_id: VNODE_ID }, NOW_UNIX)).rejects.toBeInstanceOf(BadRequestError);
   });
 
   it('rejects batches over the limit', async () => {

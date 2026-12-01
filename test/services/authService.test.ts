@@ -11,7 +11,7 @@ function setup(secret: string | null = SECRET, throws = false) {
 }
 
 function authedRequest(token?: string): Request {
-  const headers = token === undefined ? {} : { Authorization: `Bearer ${token}` };
+  const headers: Record<string, string> = token === undefined ? {} : { Authorization: `Bearer ${token}` };
   return new Request('http://localhost/tracker/admin/verify', { headers });
 }
 
