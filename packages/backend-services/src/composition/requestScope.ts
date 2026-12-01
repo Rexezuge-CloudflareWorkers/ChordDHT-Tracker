@@ -3,7 +3,7 @@ import { CrlDAO, NodeDAO, TrackerMetaDAO, VNodeDAO } from '@chord-dht-tracker/ba
 import type { D1Queryable } from '@rexezuge/d1';
 import { AppConfiguration } from '@chord-dht-tracker/backend-runtime/config';
 import type { ServiceEnv } from '@chord-dht-tracker/backend-runtime/config';
-import { Container } from '@chord-dht-tracker/backend-runtime/di';
+import { Container } from '@rexezuge/runtime';
 // NOTE: service imports use the package entry points
 // (`@chord-dht-tracker/backend-services/...`) rather than relative file paths
 // so route unit tests mocking those modules keep working after migration to

@@ -2,7 +2,7 @@ import type { CrlDAO, NodeDAO, TrackerMetaDAO, VNodeDAO } from '@chord-dht-track
 import type { D1Queryable } from '@rexezuge/d1';
 import type { AppConfiguration } from '@chord-dht-tracker/backend-runtime/config';
 import type { ServiceEnv } from '@chord-dht-tracker/backend-runtime/config';
-import type { Token } from '@chord-dht-tracker/backend-runtime/di';
+import type { Token } from '@rexezuge/runtime';
 import type { AuthService } from '../auth/AuthService';
 import type { CertService } from '../auth/CertService';
 import type { CrlService } from '../crl/CrlService';

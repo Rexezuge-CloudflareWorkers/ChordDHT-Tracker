@@ -1,10 +1,6 @@
 import { Hono } from 'hono';
 import { fromHono, HonoOpenAPIRouterType } from 'chanfana';
-import { AbstractEntrypointWorker } from '@chord-dht-tracker/backend-runtime/base/AbstractEntrypointWorker';
-import {
-  DURABLE_OBJECT_CRON_TASKS_RUN_URL,
-  DURABLE_OBJECT_NAMESPACE_GLOBAL,
-} from '@chord-dht-tracker/backend-runtime/constants/do/Hostnames';
+import { AbstractEntrypointWorker } from '@rexezuge/runtime';
 import { AppConfiguration } from '@chord-dht-tracker/backend-runtime/config';
 import { openSession, readBookmark, withBookmark } from '@rexezuge/d1';
 import {
@@ -80,29 +76,9 @@ class ChordDHTTrackerWorker extends AbstractEntrypointWorker {
     return withBookmark(response, session);
   }
 
-  // eslint-disable-next-line @typescript-eslint/require-await
-  protected async onScheduled(controller: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
-    const stub = env.CRON_TASKS.get(env.CRON_TASKS.idFromName(DURABLE_OBJECT_NAMESPACE_GLOBAL));
-    const request = new Request(DURABLE_OBJECT_CRON_TASKS_RUN_URL, {
-      method: 'POST',
-      body: JSON.stringify({
-        cron: controller.cron,
-        scheduledTime: controller.scheduledTime,
-      }),
-    });
-
-    ctx.waitUntil(
-      stub
-        .fetch(request)
-        .then(async (response: Response): Promise<void> => {
-          if (!response.ok && response.status !== 202) {
-            console.error('StaleCleanupWorker returned an error response:', response.status, await response.text());
-          }
-        })
-        .catch((error: unknown): void => {
-          console.error('Failed to invoke StaleCleanupWorker:', error);
-        }),
-    );
+  // The kit forwards every cron tick to the `global` instance of this namespace.
+  protected override cronTasksNamespace(env: Env): DurableObjectNamespace {
+    return env.CRON_TASKS;
   }
 
   private static shouldUseD1Session(path: string, env: Env): boolean {

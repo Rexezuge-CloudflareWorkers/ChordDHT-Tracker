@@ -177,21 +177,9 @@ importers:
 
   apps/background:
     dependencies:
-      '@chord-dht-tracker/backend-runtime':
-        specifier: workspace:*
-        version: link:../../packages/backend-runtime
       '@chord-dht-tracker/backend-services':
         specifier: workspace:*
         version: link:../../packages/backend-services
-      '@chord-dht-tracker/shared':
-        specifier: workspace:*
-        version: link:../../packages/shared
-      '@rexezuge/d1':
-        specifier: 'catalog:'
-        version: 1.23.0
-      '@rexezuge/errors':
-        specifier: 'catalog:'
-        version: 1.23.0
       '@rexezuge/runtime':
         specifier: 'catalog:'
         version: 1.23.0

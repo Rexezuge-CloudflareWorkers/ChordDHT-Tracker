@@ -10,12 +10,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
  */
 const { handle } = vi.hoisted(() => ({ handle: vi.fn() }));
 
-vi.mock('../../apps/background/src/scheduled/TaskRegistry', () => ({
-  // Phase 1 carries the one controlled task; phase 2 is empty.
-  tasksForPhase: (phase: number): Array<{ handle: typeof handle }> => (phase === 1 ? [{ handle }] : []),
-}));
+vi.mock('../../apps/background/src/scheduled/TaskRegistry', async () => {
+  const { TaskRegistry } = await import('@rexezuge/runtime');
+  return {
+    // Phase 1 carries the one controlled task; phase 2 is empty.
+    createTaskRegistry: (): InstanceType<typeof TaskRegistry> =>
+      new TaskRegistry().register(1, { handle } as unknown as Parameters<InstanceType<typeof TaskRegistry>['register']>[1]),
+  };
+});
 
-import { CronTasksWorker, MAX_RUN_AGE_MS } from '@chord-dht-tracker/background/CronTasksWorker';
+import { DEFAULT_MAX_RUN_AGE_MS as MAX_RUN_AGE_MS } from '@rexezuge/runtime';
+import { CronTasksWorker } from '@chord-dht-tracker/background/CronTasksWorker';
 
 const START = 1_778_200_000_000;
 
@@ -84,7 +89,7 @@ describe('CronTasksWorker run guard', () => {
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toEqual({ status: 'completed' });
     expect(handle).toHaveBeenCalledTimes(2);
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining('Expiring a cron run'), expect.anything());
+    expect(warn.mock.calls.flat().filter((arg) => typeof arg === 'string').join(' ')).toContain('Expiring a cron run');
 
     // The replacement released the guard on settle; the wedged run, which still
     // has not settled, does not hold it either.

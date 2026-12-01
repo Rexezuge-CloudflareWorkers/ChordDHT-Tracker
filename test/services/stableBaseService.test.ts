@@ -5,7 +5,6 @@ import { AppConfiguration } from '@chord-dht-tracker/backend-runtime/config';
 import type { ServiceEnv } from '@chord-dht-tracker/backend-runtime/config';
 import type { CertService } from '@chord-dht-tracker/backend-services/auth';
 import { StableBaseService } from '@chord-dht-tracker/backend-services/stable-base';
-import { FixedClock } from '@chord-dht-tracker/shared/utils';
 
 const URI_A = 'https://anchor-a.example.com';
 const URI_B = 'https://anchor-b.example.com';
@@ -47,9 +46,8 @@ describe('StableBaseService', () => {
       { node_id: ID_A, uri: URI_A, status: 'ACTIVE', last_seen: FRESH },
       { node_id: ID_B, uri: URI_B, status: 'ACTIVE', last_seen: FRESH },
     ]);
-    const clock = new FixedClock(NOW_MS);
 
-    const result = await service.getStableBase(new Date(clock.nowMs()));
+    const result = await service.getStableBase(new Date(NOW_MS));
 
     expect(result.live_count).toBe(2);
     expect(result.configured_count).toBe(2);
@@ -67,9 +65,8 @@ describe('StableBaseService', () => {
     nodeDAO.stableBaseLookup.mockResolvedValue([
       { node_id: ID_A, uri: URI_A, status: 'ACTIVE', last_seen: STALE },
     ]);
-    const clock = new FixedClock(NOW_MS);
 
-    const result = await service.getStableBase(new Date(clock.nowMs()));
+    const result = await service.getStableBase(new Date(NOW_MS));
 
     expect(result.live_count).toBe(0);
     expect(result.degraded).toBe(true);
@@ -84,9 +81,8 @@ describe('StableBaseService', () => {
       { node_id: ID_A, uri: URI_A, status: 'ACTIVE', last_seen: FRESH },
       { node_id: ID_B, uri: URI_B, status: 'ACTIVE', last_seen: FRESH },
     ]);
-    const clock = new FixedClock(NOW_MS);
 
-    const result = await service.getStableBase(new Date(clock.nowMs()));
+    const result = await service.getStableBase(new Date(NOW_MS));
 
     // minSize 3 → emergency threshold floor(3/2)+1 = 2; live 2 is degraded but not emergency.
     expect(result.degraded).toBe(true);
@@ -99,9 +95,8 @@ describe('StableBaseService', () => {
     nodeDAO.stableBaseLookup.mockResolvedValue([
       { node_id: ID_A, uri: URI_A, status: 'LEAVING', last_seen: FRESH },
     ]);
-    const clock = new FixedClock(NOW_MS);
 
-    const result = await service.getStableBase(new Date(clock.nowMs()));
+    const result = await service.getStableBase(new Date(NOW_MS));
 
     expect(result.live_count).toBe(0);
     expect(result.degraded).toBe(true);

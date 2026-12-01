@@ -3,7 +3,6 @@ import type { NodeDAO, TrackerMetaDAO, VNodeDAO } from '@chord-dht-tracker/backe
 import { AppConfiguration } from '@chord-dht-tracker/backend-runtime/config';
 import type { ServiceEnv } from '@chord-dht-tracker/backend-runtime/config';
 import { StatsService } from '@chord-dht-tracker/backend-services/stats';
-import { FixedClock } from '@chord-dht-tracker/shared/utils';
 
 const NOW_MS = new Date('2026-06-01T00:00:00.000Z').getTime();
 const NOW_ISO = new Date(NOW_MS).toISOString();
@@ -62,9 +61,8 @@ describe('StatsService', () => {
     const { service, nodeDAO, vnodeDAO, metaDAO } = setup();
     nodeDAO.statsAnchors.mockResolvedValue(anchorRow);
     vnodeDAO.statsVnodes.mockResolvedValue(vnodeRow);
-    const clock = new FixedClock(NOW_MS);
 
-    const result = await service.getStats(new Date(clock.nowMs()));
+    const result = await service.getStats(new Date(NOW_MS));
 
     expect(result.anchor_nodes).toEqual(anchorRow);
     expect(result.vnodes).toEqual({
@@ -80,9 +78,8 @@ describe('StatsService', () => {
 
   it('binds the stale and cert-expiry cutoffs from config and clock', async () => {
     const { service, nodeDAO, vnodeDAO } = setup({ STALE_THRESHOLD_SECONDS: '300' });
-    const clock = new FixedClock(NOW_MS);
 
-    await service.getStats(new Date(clock.nowMs()));
+    await service.getStats(new Date(NOW_MS));
 
     expect(nodeDAO.statsAnchors).toHaveBeenCalledWith(
       new Date(NOW_MS - 300_000).toISOString(),
@@ -93,9 +90,8 @@ describe('StatsService', () => {
 
   it('normalizes empty aggregates to zeroed summaries', async () => {
     const { service } = setup();
-    const clock = new FixedClock(NOW_MS);
 
-    const result = await service.getStats(new Date(clock.nowMs()));
+    const result = await service.getStats(new Date(NOW_MS));
 
     expect(result.anchor_nodes.total_nodes).toBe(0);
     expect(result.anchor_nodes.avg_finger_table_coverage).toBeNull();

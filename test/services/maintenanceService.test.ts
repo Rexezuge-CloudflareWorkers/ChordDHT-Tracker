@@ -3,7 +3,6 @@ import type { NodeDAO, VNodeDAO } from '@chord-dht-tracker/backend-data/dao';
 import { AppConfiguration } from '@chord-dht-tracker/backend-runtime/config';
 import type { ServiceEnv } from '@chord-dht-tracker/backend-runtime/config';
 import { MaintenanceService } from '@chord-dht-tracker/backend-services/maintenance';
-import { FixedClock } from '@chord-dht-tracker/shared/utils';
 
 const NOW_MS = 1_700_000_000_000;
 
@@ -32,9 +31,8 @@ beforeEach(() => {
 describe('MaintenanceService', () => {
   it('cleans vnodes first, then anchors, orphans, and recounts', async () => {
     const { service, nodeDAO, vnodeDAO } = setup();
-    const clock = new FixedClock(NOW_MS);
 
-    const result = await service.runCleanup(clock.nowMs());
+    const result = await service.runCleanup(NOW_MS);
 
     expect(result).toEqual({ deletedAnchors: 2, deletedVnodes: 3, orphanVnodes: 1 });
     const cutoffUnix = Math.floor(NOW_MS / 1000) - 24 * 3600;

@@ -52,10 +52,10 @@ describe('createRequestScope', () => {
     await expect(scope.get(Tokens.MetaDAO)()).resolves.toBeDefined();
   });
 
-  it('resolves request-scoped services without memoizing', () => {
+  it('memoizes bound services within one scope', () => {
     const { scope } = setup();
 
-    // bind() (not bindValue) registrations resolve fresh instances.
-    expect(scope.resolve(Tokens.NodeService)).not.toBe(scope.resolve(Tokens.NodeService));
+    // The kit container builds a bind()-registered factory once per scope.
+    expect(scope.get(Tokens.NodeService)).toBe(scope.get(Tokens.NodeService));
   });
 });
