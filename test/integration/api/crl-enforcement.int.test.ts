@@ -24,19 +24,13 @@ describe('CRL revocation lifecycle', () => {
   it('stores revoked ids that a later CRL version can supersede', async () => {
     const { node_id: revoked } = freshNode();
     const now = Math.floor(Date.now() / 1000);
-    const uploaded = await postJson(
-      '/tracker/crl',
-      await makeCRL({ caPrivateKey, version: 1, updatedAt: now, revokedIds: [revoked] }),
-    );
+    const uploaded = await postJson('/tracker/crl', await makeCRL({ caPrivateKey, version: 1, updatedAt: now, revokedIds: [revoked] }));
     expect(uploaded.status).toBe(200);
 
     const fetched = (await (await api('/tracker/crl')).json()) as { revoked_node_ids: string[] };
     expect(fetched.revoked_node_ids).toEqual([revoked]);
 
-    const cleared = await postJson(
-      '/tracker/crl',
-      await makeCRL({ caPrivateKey, version: 2, updatedAt: now + 1, revokedIds: [] }),
-    );
+    const cleared = await postJson('/tracker/crl', await makeCRL({ caPrivateKey, version: 2, updatedAt: now + 1, revokedIds: [] }));
     expect(cleared.status).toBe(200);
     const after = (await (await api('/tracker/crl')).json()) as { revoked_node_ids: string[] };
     expect(after.revoked_node_ids).toEqual([]);
@@ -59,10 +53,7 @@ describe('CRL revocation lifecycle', () => {
       issuedAt: now - 60,
       expiresAt: now + 3600,
     });
-    await postJson(
-      '/tracker/crl',
-      await makeCRL({ caPrivateKey, version: 3, updatedAt: now + 2, revokedIds: [nodeId] }),
-    );
+    await postJson('/tracker/crl', await makeCRL({ caPrivateKey, version: 3, updatedAt: now + 2, revokedIds: [nodeId] }));
     const body = await registerNode(nodeId, uri, { certificate });
     expect(body.registered).toBe(true);
   });
@@ -73,10 +64,7 @@ describe('CRL revocation lifecycle', () => {
     const { node_id, uri } = freshNode();
     await registerNode(node_id, uri);
     const now = Math.floor(Date.now() / 1000);
-    const uploaded = await postJson(
-      '/tracker/crl',
-      await makeCRL({ caPrivateKey, version: 4, updatedAt: now + 3, revokedIds: [node_id] }),
-    );
+    const uploaded = await postJson('/tracker/crl', await makeCRL({ caPrivateKey, version: 4, updatedAt: now + 3, revokedIds: [node_id] }));
     expect(uploaded.status).toBe(200);
 
     const heartbeat = await postJson(`/tracker/nodes/${node_id}/heartbeat`, { status: 'ACTIVE' });

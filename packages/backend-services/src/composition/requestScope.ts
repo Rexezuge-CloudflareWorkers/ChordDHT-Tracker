@@ -64,10 +64,7 @@ function createRequestScope(env: RequestScopeEnv): Container {
   scope.bind(Tokens.AppConfig, () => AppConfiguration.fromEnv(env));
   scope.bind(Tokens.AuthService, () => new AuthService(env));
   scope.bind(Tokens.CertService, () => new CertService(env, { caKey, crypto }));
-  scope.bind(
-    Tokens.VNodeService,
-    () => new VNodeService(env, { vnodeDAO, crypto, config: scope.get(Tokens.AppConfig) }),
-  );
+  scope.bind(Tokens.VNodeService, () => new VNodeService(env, { vnodeDAO, crypto, config: scope.get(Tokens.AppConfig) }));
   scope.bind(
     Tokens.NodeService,
     () =>

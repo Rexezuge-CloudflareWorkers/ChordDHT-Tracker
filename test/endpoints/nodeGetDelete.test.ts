@@ -56,11 +56,7 @@ describe('GET /tracker/nodes/:node_id edge cases', () => {
   it('rejects uppercase and overlong ids', async () => {
     const worker = new ChordDHTTrackerWorker();
     for (const bad of ['A'.repeat(40), `${ANCHOR}00`, 'xyz']) {
-      const res = await worker.fetch(
-        new Request(`http://localhost/tracker/nodes/${bad}`),
-        createEnv(createD1()),
-        {} as ExecutionContext,
-      );
+      const res = await worker.fetch(new Request(`http://localhost/tracker/nodes/${bad}`), createEnv(createD1()), {} as ExecutionContext);
       expect(res.status).toBe(400);
       const body = (await res.json()) as { Exception: { Type: string; Message: string } };
       expect(body.Exception.Type).toBe('BadRequest');
@@ -71,11 +67,7 @@ describe('GET /tracker/nodes/:node_id edge cases', () => {
     const db = createD1(createStmt({ firstResult: null }));
 
     const worker = new ChordDHTTrackerWorker();
-    const res = await worker.fetch(
-      new Request(`http://localhost/tracker/nodes/${ANCHOR}`),
-      createEnv(db),
-      {} as ExecutionContext,
-    );
+    const res = await worker.fetch(new Request(`http://localhost/tracker/nodes/${ANCHOR}`), createEnv(db), {} as ExecutionContext);
 
     expect(res.status).toBe(404);
     // Anonymous callers never reach the vnode fallback query.

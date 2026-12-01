@@ -127,12 +127,7 @@ describe('POST /tracker/nodes certificate validation', () => {
   });
 
   it('rejects uris with path, query, fragment, or userinfo', async () => {
-    for (const uri of [
-      'https://x.example/path',
-      'https://x.example/?q=1',
-      'https://x.example/#f',
-      'https://user@x.example/',
-    ]) {
+    for (const uri of ['https://x.example/path', 'https://x.example/?q=1', 'https://x.example/#f', 'https://user@x.example/']) {
       const { node_id } = freshNode();
       const res = await postJson('/tracker/nodes', { node_id, uri });
       expect(res.status, uri).toBe(400);
@@ -235,9 +230,7 @@ describe('POST /tracker/nodes certificate validation', () => {
     });
     expect(body.registered).toBe(true);
 
-    const record = (await (
-      await api(`/tracker/nodes/${anchor.anchorId}`, { headers: adminHeaders() })
-    ).json()) as { vnode_count: number };
+    const record = (await (await api(`/tracker/nodes/${anchor.anchorId}`, { headers: adminHeaders() })).json()) as { vnode_count: number };
     expect(record.vnode_count).toBe(1);
   });
 

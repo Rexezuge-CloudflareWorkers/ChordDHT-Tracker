@@ -87,15 +87,17 @@ describe('GET /tracker/nodes', () => {
   });
 
   it('combines status and region filters', async () => {
-    const match = (await (
-      await api('/tracker/nodes?status=LEAVING&region=r2', { headers: adminHeaders() })
-    ).json()) as { nodes: { node_id: string }[]; total: number };
+    const match = (await (await api('/tracker/nodes?status=LEAVING&region=r2', { headers: adminHeaders() })).json()) as {
+      nodes: { node_id: string }[];
+      total: number;
+    };
     expect(match.total).toBe(1);
     expect(match.nodes[0]?.node_id).toBe(ids[2]);
 
-    const miss = (await (
-      await api('/tracker/nodes?status=LEAVING&region=r1', { headers: adminHeaders() })
-    ).json()) as { nodes: unknown[]; total: number };
+    const miss = (await (await api('/tracker/nodes?status=LEAVING&region=r1', { headers: adminHeaders() })).json()) as {
+      nodes: unknown[];
+      total: number;
+    };
     expect(miss.total).toBe(0);
     expect(miss.nodes).toHaveLength(0);
   });

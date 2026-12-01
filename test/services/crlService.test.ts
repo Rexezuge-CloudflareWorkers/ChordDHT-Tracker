@@ -57,10 +57,7 @@ describe('CrlService uploads', () => {
     const result = await service.upload({ ...validInput });
 
     expect(result).toEqual({ updated: true, version: 3, revoked_count: 2 });
-    expect(certService.verifyCRL).toHaveBeenCalledWith(
-      expect.objectContaining({ version: 3, updated_at: 1780000000 }),
-      expect.anything(),
-    );
+    expect(certService.verifyCRL).toHaveBeenCalledWith(expect.objectContaining({ version: 3, updated_at: 1780000000 }), expect.anything());
     expect(crlDAO.insert).toHaveBeenCalledWith(3, 1780000000, JSON.stringify({ ...validInput }));
   });
 

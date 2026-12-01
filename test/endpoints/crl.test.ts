@@ -18,12 +18,7 @@ async function generateCA() {
   return { keypair, publicB64: b64url(raw) };
 }
 
-async function signCRL(
-  privateKey: CryptoKey,
-  version: number,
-  updatedAt: number,
-  revokedIds: string[],
-): Promise<string> {
+async function signCRL(privateKey: CryptoKey, version: number, updatedAt: number, revokedIds: string[]): Promise<string> {
   const msg = `chord-crl-v1\nversion=${version}\nupdated_at=${updatedAt}\nrevoked_node_ids=${[...revokedIds].sort().join(',')}`;
   const sig = new Uint8Array(await crypto.subtle.sign({ name: 'Ed25519' }, privateKey, encoder.encode(msg)));
   return b64url(sig);

@@ -81,10 +81,7 @@ describe('StatsService', () => {
 
     await service.getStats(new Date(NOW_MS));
 
-    expect(nodeDAO.statsAnchors).toHaveBeenCalledWith(
-      new Date(NOW_MS - 300_000).toISOString(),
-      Math.floor(NOW_MS / 1000) + 30 * 86400,
-    );
+    expect(nodeDAO.statsAnchors).toHaveBeenCalledWith(new Date(NOW_MS - 300_000).toISOString(), Math.floor(NOW_MS / 1000) + 30 * 86400);
     expect(vnodeDAO.statsVnodes).toHaveBeenCalledWith(Math.floor(NOW_MS / 1000) - 300);
   });
 

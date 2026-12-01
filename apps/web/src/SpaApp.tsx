@@ -41,10 +41,7 @@ export default function SpaApp() {
     () => (isAdmin ? toAdminVisibleNodes(nodes, nodeTypeFilter) : toGuestVisibleNodes(nodes)),
     [nodes, nodeTypeFilter, isAdmin],
   );
-  const accessibleNodes = useMemo(
-    () => (isAdmin ? nodes : toGuestVisibleNodes(nodes)),
-    [nodes, isAdmin],
-  );
+  const accessibleNodes = useMemo(() => (isAdmin ? nodes : toGuestVisibleNodes(nodes)), [nodes, isAdmin]);
   const selectedNode = accessibleNodes.find((n) => n.node_id === selectedNodeId) ?? null;
   const knownNodeIds = useMemo(() => new Set(accessibleNodes.map((n) => n.node_id)), [accessibleNodes]);
   const staleCutoff = useMemo(() => computeStaleCutoff(stats), [stats]);
@@ -63,8 +60,7 @@ export default function SpaApp() {
     setSelectedNodeId(null);
   };
 
-  const nodePanelStyle =
-    ringCardHeight === null ? undefined : ({ '--ring-card-height': `${ringCardHeight}px` } as React.CSSProperties);
+  const nodePanelStyle = ringCardHeight === null ? undefined : ({ '--ring-card-height': `${ringCardHeight}px` } as React.CSSProperties);
 
   return (
     <TrackerContext.Provider value={{ isAdmin, login: data.login, logout: handleLogout }}>
@@ -118,9 +114,7 @@ export default function SpaApp() {
         </header>
 
         <main className="px-6 py-6 space-y-6">
-          {error && (
-            <div className="bg-red-900/30 border border-red-700 text-red-300 px-4 py-3 rounded-md text-sm">{error}</div>
-          )}
+          {error && <div className="bg-red-900/30 border border-red-700 text-red-300 px-4 py-3 rounded-md text-sm">{error}</div>}
 
           <StatsPanel stats={stats} />
 
@@ -189,16 +183,16 @@ export default function SpaApp() {
           </div>
         </main>
 
-      {selectedNode && (
-        <NodeDetailPanel
-          key={selectedNode.node_id}
-          node={selectedNode}
-          knownNodeIds={knownNodeIds}
-          onClose={() => setSelectedNodeId(null)}
-          onNavigate={setSelectedNodeId}
-          isAdmin={isAdmin}
-        />
-      )}
+        {selectedNode && (
+          <NodeDetailPanel
+            key={selectedNode.node_id}
+            node={selectedNode}
+            knownNodeIds={knownNodeIds}
+            onClose={() => setSelectedNodeId(null)}
+            onNavigate={setSelectedNodeId}
+            isAdmin={isAdmin}
+          />
+        )}
 
         {loginModalOpen && <LoginModal onClose={() => setLoginModalOpen(false)} />}
       </div>

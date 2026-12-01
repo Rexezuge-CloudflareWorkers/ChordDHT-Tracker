@@ -27,7 +27,7 @@ describe('TrackerMetaDAO', () => {
 
     const calls = prepareCalls(db);
     expect(calls).toHaveLength(2);
-    expect(calls[0][0]).toContain("INSERT OR IGNORE INTO tracker_meta");
+    expect(calls[0][0]).toContain('INSERT OR IGNORE INTO tracker_meta');
     expect(bindCalls(insertStmt)[0]).toEqual(['2026-05-28T00:00:00.000Z']);
     expect(calls[1][0]).toContain("WHERE key = 'started_at'");
   });

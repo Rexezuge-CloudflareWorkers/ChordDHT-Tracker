@@ -9,22 +9,22 @@
     "bindings": [
       {
         "name": "CRON_TASKS",
-        "class_name": "StaleCleanupWorker"
-      }
-    ]
+        "class_name": "StaleCleanupWorker",
+      },
+    ],
   },
   "migrations": [
     {
       "tag": "v1",
-      "new_sqlite_classes": ["StaleCleanupWorker"]
-    }
+      "new_sqlite_classes": ["StaleCleanupWorker"],
+    },
   ],
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "chord-dht-tracker-integration-db",
-      "database_id": "00000000-0000-0000-0000-000000000000"
-    }
+      "database_id": "00000000-0000-0000-0000-000000000000",
+    },
   ],
   "ratelimits": [
     {
@@ -32,21 +32,21 @@
       "namespace_id": "1001",
       "simple": {
         "limit": 10,
-        "period": 60
-      }
-    }
+        "period": 60,
+      },
+    },
   ],
   "secrets_store_secrets": [
     {
       "binding": "CA_PUBLIC_KEY_BASE64",
       "store_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-      "secret_name": "integration-ca-public-key"
+      "secret_name": "integration-ca-public-key",
     },
     {
       "binding": "ADMIN_SECRET",
       "store_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-      "secret_name": "integration-admin-secret"
-    }
+      "secret_name": "integration-admin-secret",
+    },
   ],
   "vars": {
     "MAX_NODES": "1000",
@@ -56,6 +56,6 @@
     "MIN_ANCHOR_RATIO": "0.20",
     "SERVE_SPA_FROM_WORKER": "false",
     "STABLE_BASE_MEMBERS": "https://stable-0.example,https://stable-1.example,https://stable-2.example,https://stable-3.example,https://stable-4.example,https://stable-5.example,https://stable-6.example",
-    "STABLE_BASE_MIN_SIZE": "6"
-  }
+    "STABLE_BASE_MIN_SIZE": "6",
+  },
 }

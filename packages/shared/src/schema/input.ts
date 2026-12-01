@@ -96,4 +96,3 @@ export {
   SeedNodesQuerySchema,
   VNodeHeartbeatBodySchema,
 };
-

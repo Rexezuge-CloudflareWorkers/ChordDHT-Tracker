@@ -49,11 +49,7 @@ export function avgRTT(samples: Record<string, number> | null | undefined): numb
   return vals.length === 0 ? null : vals.reduce((a, b) => a + b, 0) / vals.length;
 }
 
-export function shrinkToward(
-  x1: number, y1: number,
-  x2: number, y2: number,
-  shrinkPx: number,
-): Point {
+export function shrinkToward(x1: number, y1: number, x2: number, y2: number, shrinkPx: number): Point {
   const dx = x2 - x1;
   const dy = y2 - y1;
   const dist = Math.hypot(dx, dy);

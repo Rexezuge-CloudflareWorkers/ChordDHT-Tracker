@@ -68,10 +68,7 @@ describe('POST /tracker/nodes/:node_id/heartbeat', () => {
   });
 
   it('persists topology for a registered vnode heartbeat', async () => {
-    const db = createD1(
-      createStmt({ changes: 0 }),
-      createStmt({ changes: 1 }),
-    );
+    const db = createD1(createStmt({ changes: 0 }), createStmt({ changes: 1 }));
     const worker = new ChordDHTTrackerWorker();
     const res = await worker.fetch(
       new Request(HEARTBEAT_URL, {
@@ -165,11 +162,7 @@ describe('POST /tracker/nodes/:node_id/heartbeat', () => {
   it('reports unknown vnodes per-item without failing owned updates', async () => {
     const vnodeA = 'b'.repeat(40);
     const unknown = 'd'.repeat(40);
-    const db = createD1(
-      createStmt({ changes: 1 }),
-      createStmt({ allResults: [{ vnode_id: vnodeA }] }),
-      createStmt({ changes: 1 }),
-    );
+    const db = createD1(createStmt({ changes: 1 }), createStmt({ allResults: [{ vnode_id: vnodeA }] }), createStmt({ changes: 1 }));
     const worker = new ChordDHTTrackerWorker();
     const res = await worker.fetch(
       new Request(HEARTBEAT_URL, {

@@ -58,10 +58,7 @@ describe('error envelope contract', () => {
   it('maps Conflict for a stale CRL version', async () => {
     const { node_id } = freshNode();
     const now = Math.floor(Date.now() / 1000);
-    const first = await postJson(
-      '/tracker/crl',
-      await makeCRL({ caPrivateKey, version: 1, updatedAt: now, revokedIds: [node_id] }),
-    );
+    const first = await postJson('/tracker/crl', await makeCRL({ caPrivateKey, version: 1, updatedAt: now, revokedIds: [node_id] }));
     expect(first.status).toBe(200);
     await expectEnvelope(
       await postJson('/tracker/crl', await makeCRL({ caPrivateKey, version: 1, updatedAt: now, revokedIds: [] })),

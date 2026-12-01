@@ -20,7 +20,9 @@ async function exception(res: Response): Promise<{ Type: string; Message: string
 
 describe('kit guards on /tracker/*', () => {
   it('rejects a non-JSON mutation with 415 (was parsed as JSON whatever its type)', async () => {
-    const res = await call(new Request('http://localhost/tracker/nodes', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: '{}' }));
+    const res = await call(
+      new Request('http://localhost/tracker/nodes', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: '{}' }),
+    );
     expect(res.status).toBe(415);
     expect((await exception(res)).Type).toBe('UnsupportedMediaType');
   });
@@ -54,7 +56,13 @@ describe('kit guards on /tracker/*', () => {
   });
 
   it('answers validation failures as a 400 envelope', async () => {
-    const res = await call(new Request('http://localhost/tracker/nodes', { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ node_id: 'nope', uri: 'http://x' }) }));
+    const res = await call(
+      new Request('http://localhost/tracker/nodes', {
+        method: 'POST',
+        headers: JSON_HEADERS,
+        body: JSON.stringify({ node_id: 'nope', uri: 'http://x' }),
+      }),
+    );
     expect(res.status).toBe(400);
     expect((await exception(res)).Type).toBe('BadRequest');
   });
@@ -77,9 +85,7 @@ describe('response headers', () => {
   });
 
   it('sends no CORS headers: the tracker is same-origin for browsers', async () => {
-    const res = await call(
-      new Request('http://localhost/tracker/policy', { headers: { Origin: 'https://evil.example' } }),
-    );
+    const res = await call(new Request('http://localhost/tracker/policy', { headers: { Origin: 'https://evil.example' } }));
     expect(res.headers.get('access-control-allow-origin')).toBeNull();
   });
 });
@@ -118,7 +124,10 @@ describe('unmatched paths', () => {
   });
 
   it('serves the SPA shell with a script-src self policy only when SERVE_SPA_FROM_WORKER is true', async () => {
-    const hosted = await call(new Request('http://localhost/dashboard'), createEnv(createD1(), true, null, { SERVE_SPA_FROM_WORKER: 'true' }));
+    const hosted = await call(
+      new Request('http://localhost/dashboard'),
+      createEnv(createD1(), true, null, { SERVE_SPA_FROM_WORKER: 'true' }),
+    );
     expect(hosted.status).toBe(200);
     const csp = hosted.headers.get('content-security-policy') ?? '';
     expect(csp).toContain("script-src 'self'");

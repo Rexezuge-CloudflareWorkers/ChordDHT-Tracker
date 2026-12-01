@@ -48,9 +48,7 @@ describe('management edge cases', () => {
     }
     expect(statuses.slice(0, 10)).toEqual(Array(10).fill(200));
     expect(statuses[10]).toBe(429);
-    const body = (await (
-      await postJson('/tracker/nodes', { node_id, uri })
-    ).json()) as { Exception: { Type: string; Message: string } };
+    const body = (await (await postJson('/tracker/nodes', { node_id, uri })).json()) as { Exception: { Type: string; Message: string } };
     expect(body.Exception.Type).toBe('RateLimited');
   });
 

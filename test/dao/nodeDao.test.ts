@@ -239,7 +239,14 @@ describe('NodeDAO listing and aggregates', () => {
 
   it('regionCounts maps rows to a region record', async () => {
     const dao = new NodeDAO(
-      createD1(okStmt({ allResults: [{ region: 'iad', count: 2 }, { region: 'lhr', count: 1 }] })),
+      createD1(
+        okStmt({
+          allResults: [
+            { region: 'iad', count: 2 },
+            { region: 'lhr', count: 1 },
+          ],
+        }),
+      ),
     );
 
     await expect(dao.regionCounts()).resolves.toEqual({ iad: 2, lhr: 1 });

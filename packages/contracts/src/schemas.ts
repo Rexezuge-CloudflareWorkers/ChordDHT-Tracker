@@ -140,9 +140,7 @@ const CrlSchema = z.object({
 const HeartbeatResponseSchema = z.object({
   acknowledged: z.boolean(),
   tracker_time: z.string(),
-  vnodes: z
-    .object({ updated: z.number(), errors: z.array(z.object({ vnode_id: z.string(), code: z.string() })) })
-    .optional(),
+  vnodes: z.object({ updated: z.number(), errors: z.array(z.object({ vnode_id: z.string(), code: z.string() })) }).optional(),
   crl_version: z.number().optional(),
   crl: CrlSchema.optional(),
 });

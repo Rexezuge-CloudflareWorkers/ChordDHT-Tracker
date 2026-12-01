@@ -98,9 +98,7 @@ describe('VNodeDAO writes', () => {
 
 describe('VNodeDAO reads', () => {
   it('listByAnchor maps rows to vnode entries', async () => {
-    const dao = new VNodeDAO(
-      createD1(okStmt({ allResults: [{ vnode_id: VNODE, vnode_index: 1, status: 'ACTIVE' }] })),
-    );
+    const dao = new VNodeDAO(createD1(okStmt({ allResults: [{ vnode_id: VNODE, vnode_index: 1, status: 'ACTIVE' }] })));
 
     await expect(dao.listByAnchor(ANCHOR)).resolves.toEqual([{ vnode_id: VNODE, index: 1, status: 'ACTIVE' }]);
   });
@@ -158,9 +156,7 @@ describe('VNodeDAO reads', () => {
   });
 
   it('checkCollision falls back to the anchor table', async () => {
-    const dao = new VNodeDAO(
-      createD1(okStmt({ firstResult: null }), okStmt({ firstResult: { node_id: VNODE } })),
-    );
+    const dao = new VNodeDAO(createD1(okStmt({ firstResult: null }), okStmt({ firstResult: { node_id: VNODE } })));
 
     await expect(dao.checkCollision(VNODE, ANCHOR)).resolves.toBe(true);
   });

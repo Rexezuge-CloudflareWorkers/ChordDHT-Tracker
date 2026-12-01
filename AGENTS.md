@@ -144,7 +144,7 @@ Node IDs must be 40-character lowercase hexadecimal strings (SHA-1 hash). The re
 | Area                                             | Guide                                                    |
 | ------------------------------------------------ | -------------------------------------------------------- |
 | API worker, auth, routes                         | `apps/api/AGENTS.md`                                     |
-| Background worker, cron tasks                      | `apps/background/AGENTS.md`                              |
+| Background worker, cron tasks                    | `apps/background/AGENTS.md`                              |
 | Web SPA, dashboard                               | `apps/web/AGENTS.md`                                     |
 | Error taxonomy                                   | `packages/backend-errors/AGENTS.md`                      |
 | DI, config, bindings                             | `packages/backend-runtime/AGENTS.md`                     |

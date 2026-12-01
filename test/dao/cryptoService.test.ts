@@ -66,7 +66,13 @@ describe('CryptoService', () => {
     const crypto = new CryptoService();
     await expect(crypto.getCAPublicKey({ CA_PUBLIC_KEY_BASE64: { get: async () => null } })).resolves.toBeNull();
     await expect(
-      crypto.getCAPublicKey({ CA_PUBLIC_KEY_BASE64: { get: async () => { throw new Error('nope'); } } }),
+      crypto.getCAPublicKey({
+        CA_PUBLIC_KEY_BASE64: {
+          get: async () => {
+            throw new Error('nope');
+          },
+        },
+      }),
     ).resolves.toBeNull();
 
     const pair = await globalThis.crypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);

@@ -22,14 +22,10 @@ beforeAll(async () => {
   const staleVnode = freshNode();
   const oldIso = isoHoursAgo(30);
   const oldUnix = Math.floor(Date.now() / 1000) - 30 * 3600;
-  await testEnv.DB.prepare(
-    'INSERT INTO nodes (node_id, uri, status, joined_at, last_seen) VALUES (?, ?, ?, ?, ?)',
-  )
+  await testEnv.DB.prepare('INSERT INTO nodes (node_id, uri, status, joined_at, last_seen) VALUES (?, ?, ?, ?, ?)')
     .bind(staleB.node_id, staleB.uri, 'ACTIVE', oldIso, oldIso)
     .run();
-  await testEnv.DB.prepare(
-    'INSERT INTO nodes (node_id, uri, status, joined_at, last_seen) VALUES (?, ?, ?, ?, ?)',
-  )
+  await testEnv.DB.prepare('INSERT INTO nodes (node_id, uri, status, joined_at, last_seen) VALUES (?, ?, ?, ?, ?)')
     .bind(staleC.node_id, staleC.uri, 'ACTIVE', oldIso, oldIso)
     .run();
   await testEnv.DB.prepare(

@@ -13,7 +13,7 @@ export function nodeIdToAngle(nodeId: string): number {
   const MAX = BigInt('0x' + 'f'.repeat(40));
   const val = BigInt('0x' + nodeId);
   // Map [0, 2^160) → [0, 2π), then rotate so ID=0 starts at top
-  return Number((val * 1_000_000n) / MAX) / 1_000_000 * 2 * Math.PI - Math.PI / 2;
+  return (Number((val * 1_000_000n) / MAX) / 1_000_000) * 2 * Math.PI - Math.PI / 2;
 }
 
 export function formatUptime(seconds: number): string {

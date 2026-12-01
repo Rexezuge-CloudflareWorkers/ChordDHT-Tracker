@@ -43,8 +43,7 @@ const UPSERT_VNODE_SQL = `INSERT INTO vnodes (vnode_id, anchor_id, vnode_index, 
                last_seen = excluded.last_seen`;
 const DELETE_VNODE_BY_ID_SQL = 'DELETE FROM vnodes WHERE vnode_id = ?';
 const DELETE_VNODES_BY_ANCHOR_SQL = 'DELETE FROM vnodes WHERE anchor_id = ?';
-const LIST_VNODES_BY_ANCHOR_SQL =
-  'SELECT vnode_id, vnode_index, status FROM vnodes WHERE anchor_id = ? ORDER BY vnode_index';
+const LIST_VNODES_BY_ANCHOR_SQL = 'SELECT vnode_id, vnode_index, status FROM vnodes WHERE anchor_id = ? ORDER BY vnode_index';
 const LIST_VNODE_IDS_BY_ANCHOR_SQL = 'SELECT vnode_id FROM vnodes WHERE anchor_id = ?';
 const FIND_VNODE_OWNER_SQL = 'SELECT vnode_id FROM vnodes WHERE vnode_id = ? AND anchor_id != ?';
 const FIND_NODE_BY_ID_SQL = 'SELECT node_id FROM nodes WHERE node_id = ?';
@@ -99,11 +98,7 @@ function stringifyIfPresent(value: unknown): string | null {
   return value ? JSON.stringify(value) : null;
 }
 
-function buildDirectHeartbeatBindings(
-  body: HeartbeatBody,
-  nowUnix: number,
-  vnodeId: string,
-): Array<string | number | null> {
+function buildDirectHeartbeatBindings(body: HeartbeatBody, nowUnix: number, vnodeId: string): Array<string | number | null> {
   return [
     nowUnix,
     body.status ?? null,

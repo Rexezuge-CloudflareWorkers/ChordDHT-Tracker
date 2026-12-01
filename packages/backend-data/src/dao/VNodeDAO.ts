@@ -63,28 +63,28 @@ class VNodeDAO extends BaseDAO {
   }
 
   public async findLogicalById(vnodeID: string): Promise<TrackerNodeRecord | null> {
-          const row = await this.first<LogicalVNodeRow>(buildFindLogicalByIdQuery(), [vnodeID]);
-      return row ? logicalVNodeFromRow(row) : null;
+    const row = await this.first<LogicalVNodeRow>(buildFindLogicalByIdQuery(), [vnodeID]);
+    return row ? logicalVNodeFromRow(row) : null;
   }
 
   public async existsUnderDifferentAnchor(vnodeId: string, anchorId: string): Promise<boolean> {
-          const row = await this.first<{ vnode_id: string }>(FIND_VNODE_OWNER_SQL, [vnodeId, anchorId]);
-      return row !== null;
+    const row = await this.first<{ vnode_id: string }>(FIND_VNODE_OWNER_SQL, [vnodeId, anchorId]);
+    return row !== null;
   }
 
   public async checkCollision(vnodeID: string, anchorID: string): Promise<boolean> {
     if (await this.existsUnderDifferentAnchor(vnodeID, anchorID)) return true;
-          return !!(await this.first<{ node_id: string }>(FIND_NODE_BY_ID_SQL, [vnodeID]));
+    return !!(await this.first<{ node_id: string }>(FIND_NODE_BY_ID_SQL, [vnodeID]));
   }
 
   public async countByAnchor(anchorId: string): Promise<number> {
-          const row = await this.first<{ count: number }>(COUNT_VNODES_BY_ANCHOR_SQL, [anchorId]);
-      return row?.count ?? 0;
+    const row = await this.first<{ count: number }>(COUNT_VNODES_BY_ANCHOR_SQL, [anchorId]);
+    return row?.count ?? 0;
   }
 
   public async findAnchorIdByVnodeId(vnodeId: string): Promise<string | null> {
-          const row = await this.first<{ anchor_id: string }>(FIND_ANCHOR_ID_BY_VNODE_SQL, [vnodeId]);
-      return row?.anchor_id ?? null;
+    const row = await this.first<{ anchor_id: string }>(FIND_ANCHOR_ID_BY_VNODE_SQL, [vnodeId]);
+    return row?.anchor_id ?? null;
   }
 
   public async heartbeatDirect(vnodeId: string, body: HeartbeatBody, nowUnix: number): Promise<number> {
@@ -114,7 +114,7 @@ class VNodeDAO extends BaseDAO {
   }
 
   public async statsVnodes(staleCutoffUnix: number): Promise<StatsSummaryRow | null> {
-          return await this.first<StatsSummaryRow>(STATS_VNODES_SQL, [staleCutoffUnix]);
+    return await this.first<StatsSummaryRow>(STATS_VNODES_SQL, [staleCutoffUnix]);
   }
 
   public async deleteStale(cutoffUnix: number): Promise<number> {
@@ -128,7 +128,6 @@ class VNodeDAO extends BaseDAO {
   }
 }
 
-export { VNodeDAO,  };
+export { VNodeDAO };
 
-
-export {parseNodeJsonColumns, type LogicalVNodeRow, type UpsertVNodeInput, type VNodeBatchedHeartbeatResult} from './VNodeMapper';
+export { parseNodeJsonColumns, type LogicalVNodeRow, type UpsertVNodeInput, type VNodeBatchedHeartbeatResult } from './VNodeMapper';

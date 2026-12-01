@@ -137,9 +137,7 @@ describe('VNodeService.applyBatchedHeartbeats', () => {
 
   it('rejects non-array batches', async () => {
     const { service } = setup();
-    await expect(service.applyBatchedHeartbeats(ANCHOR_ID, { vnode_id: VNODE_ID }, NOW_UNIX)).rejects.toBeInstanceOf(
-      BadRequestError,
-    );
+    await expect(service.applyBatchedHeartbeats(ANCHOR_ID, { vnode_id: VNODE_ID }, NOW_UNIX)).rejects.toBeInstanceOf(BadRequestError);
   });
 
   it('rejects batches over the limit', async () => {

@@ -76,9 +76,7 @@ describe('vnode policy enforcement', () => {
     });
     expect(body.registered).toBe(true);
 
-    const record = (await (
-      await api(`/tracker/nodes/${anchor.anchorId}`, { headers: adminHeaders() })
-    ).json()) as { vnode_count: number };
+    const record = (await (await api(`/tracker/nodes/${anchor.anchorId}`, { headers: adminHeaders() })).json()) as { vnode_count: number };
     expect(record.vnode_count).toBe(8);
   });
 
@@ -97,9 +95,7 @@ describe('vnode policy enforcement', () => {
     expect(res.status).toBe(200);
     expect(((await res.json()) as { registered: boolean }).registered).toBe(true);
 
-    const record = (await (
-      await api(`/tracker/nodes/${vnodeId}`, { headers: adminHeaders() })
-    ).json()) as { node_id: string; uri: string };
+    const record = (await (await api(`/tracker/nodes/${vnodeId}`, { headers: adminHeaders() })).json()) as { node_id: string; uri: string };
     expect(record.node_id).toBe(vnodeId);
     expect(record.uri).toBe(vnodeUri);
   });
@@ -175,15 +171,11 @@ describe('vnode policy enforcement', () => {
         { vnode_id: ids[1], index: 1, proof: await makeProof(anchor, ids[1]!, 1) },
       ],
     });
-    const before = (await (
-      await api(`/tracker/nodes/${anchor.anchorId}`, { headers: adminHeaders() })
-    ).json()) as { vnode_count: number };
+    const before = (await (await api(`/tracker/nodes/${anchor.anchorId}`, { headers: adminHeaders() })).json()) as { vnode_count: number };
     expect(before.vnode_count).toBe(2);
 
     expect((await api(`/tracker/nodes/${ids[0]}`, { method: 'DELETE' })).status).toBe(200);
-    const after = (await (
-      await api(`/tracker/nodes/${anchor.anchorId}`, { headers: adminHeaders() })
-    ).json()) as { vnode_count: number };
+    const after = (await (await api(`/tracker/nodes/${anchor.anchorId}`, { headers: adminHeaders() })).json()) as { vnode_count: number };
     expect(after.vnode_count).toBe(1);
   });
 

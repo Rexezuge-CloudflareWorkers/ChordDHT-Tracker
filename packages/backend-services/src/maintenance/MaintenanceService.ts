@@ -36,9 +36,7 @@ class MaintenanceService {
 
   public async runCleanup(nowMs: number = Date.now(), afterHours?: number): Promise<StaleCleanupSummary> {
     const hours =
-      afterHours !== undefined && Number.isFinite(afterHours) && afterHours > 0
-        ? afterHours
-        : this.deps.config.getCleanupAfterHours();
+      afterHours !== undefined && Number.isFinite(afterHours) && afterHours > 0 ? afterHours : this.deps.config.getCleanupAfterHours();
     const cutoffUnix = Math.floor(nowMs / 1000) - Math.floor(hours * 3600);
     const cutoffIso = new Date(cutoffUnix * 1000).toISOString();
 

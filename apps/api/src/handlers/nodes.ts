@@ -74,7 +74,9 @@ type HeartbeatInput = Omit<HeartbeatBody, 'vnode_heartbeats'> & { vnode_heartbea
 
 async function heartbeat(env: Env, nodeId: string, body: HeartbeatInput) {
   await enforceNodeRateLimit(env, nodeId);
-  return scopeFor(env).get(Tokens.NodeService).heartbeat(nodeId, body as HeartbeatBody);
+  return scopeFor(env)
+    .get(Tokens.NodeService)
+    .heartbeat(nodeId, body as HeartbeatBody);
 }
 
 export { deleteNode, getNode, heartbeat, listNodes, listSeeds, registerNode };

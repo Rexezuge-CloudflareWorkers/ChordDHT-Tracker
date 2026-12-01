@@ -62,9 +62,7 @@ describe('StableBaseService', () => {
 
   it('marks stale and missing members as not live', async () => {
     const { service, nodeDAO } = setup();
-    nodeDAO.stableBaseLookup.mockResolvedValue([
-      { node_id: ID_A, uri: URI_A, status: 'ACTIVE', last_seen: STALE },
-    ]);
+    nodeDAO.stableBaseLookup.mockResolvedValue([{ node_id: ID_A, uri: URI_A, status: 'ACTIVE', last_seen: STALE }]);
 
     const result = await service.getStableBase(new Date(NOW_MS));
 
@@ -92,9 +90,7 @@ describe('StableBaseService', () => {
 
   it('treats non-ACTIVE members as not live', async () => {
     const { service, nodeDAO } = setup({ STABLE_BASE_MIN_SIZE: '1' });
-    nodeDAO.stableBaseLookup.mockResolvedValue([
-      { node_id: ID_A, uri: URI_A, status: 'LEAVING', last_seen: FRESH },
-    ]);
+    nodeDAO.stableBaseLookup.mockResolvedValue([{ node_id: ID_A, uri: URI_A, status: 'LEAVING', last_seen: FRESH }]);
 
     const result = await service.getStableBase(new Date(NOW_MS));
 

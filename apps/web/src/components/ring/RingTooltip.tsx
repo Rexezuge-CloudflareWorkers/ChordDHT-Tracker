@@ -24,7 +24,7 @@ export function RingNodeTooltip({ node, isAdmin, staleCutoff }: NodeTooltipProps
   const posClass = tooltipPositionClass(nodeX, nodeY);
   const isStaleTooltip = staleCutoff != null && node.last_seen !== null && new Date(node.last_seen) < staleCutoff;
   const tooltipStatus = isStaleTooltip ? 'STALE' : (node.status ?? 'UNKNOWN');
-  const statusColor = node.status === null ? '#ffffff' : STATUS_COLORS[tooltipStatus] ?? STATUS_COLORS['UNKNOWN'];
+  const statusColor = node.status === null ? '#ffffff' : (STATUS_COLORS[tooltipStatus] ?? STATUS_COLORS['UNKNOWN']);
   const avg = avgRTT(node.rtt_samples);
   const succListLen = node.successor_list?.length ?? null;
   const succListCap = node.successor_list_capacity;
@@ -41,22 +41,34 @@ export function RingNodeTooltip({ node, isAdmin, staleCutoff }: NodeTooltipProps
       <div className="text-gray-500">Last seen: {node.last_seen === null ? '******' : formatRelativeTime(node.last_seen)}</div>
       <div className="text-gray-500">Reports: {node.report_count === null ? '******' : node.report_count}</div>
       <div className="text-gray-500">Successor: {node.successor_id ? truncateNodeId(node.successor_id) : isAdmin ? '—' : '******'}</div>
-      <div className="text-gray-500">Predecessor: {node.predecessor_id ? truncateNodeId(node.predecessor_id) : isAdmin ? '—' : '******'}</div>
+      <div className="text-gray-500">
+        Predecessor: {node.predecessor_id ? truncateNodeId(node.predecessor_id) : isAdmin ? '—' : '******'}
+      </div>
       <div className="text-gray-500">
         {succListLen === null || succListCap === null
           ? succListLen === null
             ? node.successor_list_size === null
-              ? isAdmin ? 'Succ list: —' : ''
+              ? isAdmin
+                ? 'Succ list: —'
+                : ''
               : `Succ list: ${node.successor_list_size}${succListCap ? `/${succListCap}` : ''}`
             : `Succ list: ${succListLen}`
           : `Succ list: ${succListLen}/${succListCap}`}
       </div>
-      {avg === null
-        ? isAdmin ? <div className="text-gray-500">RTT: —</div> : null
-        : <div style={{ color: rttColor(avg) }}>Avg RTT: {Math.round(avg)}ms</div>}
-      {node.finger_table_coverage === null
-        ? isAdmin ? <div className="text-gray-500">Finger: —</div> : null
-        : <div className="text-gray-500">Finger coverage: {Math.round(node.finger_table_coverage * 100)}%</div>}
+      {avg === null ? (
+        isAdmin ? (
+          <div className="text-gray-500">RTT: —</div>
+        ) : null
+      ) : (
+        <div style={{ color: rttColor(avg) }}>Avg RTT: {Math.round(avg)}ms</div>
+      )}
+      {node.finger_table_coverage === null ? (
+        isAdmin ? (
+          <div className="text-gray-500">Finger: —</div>
+        ) : null
+      ) : (
+        <div className="text-gray-500">Finger coverage: {Math.round(node.finger_table_coverage * 100)}%</div>
+      )}
     </div>
   );
 }

@@ -1,6 +1,15 @@
 import type { HeartbeatBody, TrackerNodeRecord } from '@chord-dht-tracker/shared';
 import { BaseDAO } from '@rexezuge/d1';
-import type { CountAnchorsOptions, CountRow, ListAnchorsOptions, ListSeedsOptions, RegisterAnchorInput, SeedRow, StableBaseRow, StatsSummaryRow } from './NodeMapper';
+import type {
+  CountAnchorsOptions,
+  CountRow,
+  ListAnchorsOptions,
+  ListSeedsOptions,
+  RegisterAnchorInput,
+  SeedRow,
+  StableBaseRow,
+  StatsSummaryRow,
+} from './NodeMapper';
 import { mapRegionRows } from './NodeMapper';
 import {
   ANCHOR_EXISTS_SQL,
@@ -27,17 +36,17 @@ import {
 // NodeDAO owns the `nodes` (anchor) table (SQL moved from apps/api/src/db.ts).
 class NodeDAO extends BaseDAO {
   public async findAnchorById(nodeId: string): Promise<TrackerNodeRecord | null> {
-          return (await this.first<TrackerNodeRecord>(FIND_ANCHOR_BY_ID_SQL, [nodeId])) ?? null;
+    return (await this.first<TrackerNodeRecord>(FIND_ANCHOR_BY_ID_SQL, [nodeId])) ?? null;
   }
 
   public async exists(nodeId: string): Promise<boolean> {
-          const row = await this.first<{ node_id: string }>(ANCHOR_EXISTS_SQL, [nodeId]);
-      return row !== null;
+    const row = await this.first<{ node_id: string }>(ANCHOR_EXISTS_SQL, [nodeId]);
+    return row !== null;
   }
 
   public async getAnchorCertJson(anchorId: string): Promise<string | null> {
-          const row = await this.first<{ cert_json: string | null }>(GET_ANCHOR_CERT_SQL, [anchorId]);
-      return row?.cert_json ?? null;
+    const row = await this.first<{ cert_json: string | null }>(GET_ANCHOR_CERT_SQL, [anchorId]);
+    return row?.cert_json ?? null;
   }
 
   public async registerAnchor(input: RegisterAnchorInput): Promise<void> {
@@ -57,8 +66,8 @@ class NodeDAO extends BaseDAO {
 
   public async countAnchors(options: CountAnchorsOptions): Promise<number> {
     const { sql, bindings } = buildCountAnchorsQuery(options);
-          const row = await this.first<CountRow>(sql, [...bindings]);
-      return row?.count ?? 0;
+    const row = await this.first<CountRow>(sql, [...bindings]);
+    return row?.count ?? 0;
   }
 
   public async listSeeds(options: ListSeedsOptions): Promise<SeedRow[]> {
@@ -68,8 +77,8 @@ class NodeDAO extends BaseDAO {
   }
 
   public async countAll(): Promise<number> {
-          const row = await this.first<CountRow>(COUNT_ALL_SQL);
-      return row?.count ?? 0;
+    const row = await this.first<CountRow>(COUNT_ALL_SQL);
+    return row?.count ?? 0;
   }
 
   public async deleteAnchor(nodeId: string): Promise<number> {
@@ -78,7 +87,7 @@ class NodeDAO extends BaseDAO {
   }
 
   public async statsAnchors(staleCutoffIso: string, certExpiryCutoffUnix: number): Promise<StatsSummaryRow | null> {
-          return await this.first<StatsSummaryRow>(STATS_ANCHORS_SQL, [staleCutoffIso, certExpiryCutoffUnix]);
+    return await this.first<StatsSummaryRow>(STATS_ANCHORS_SQL, [staleCutoffIso, certExpiryCutoffUnix]);
   }
 
   public async regionCounts(): Promise<Record<string, number>> {
@@ -98,8 +107,8 @@ class NodeDAO extends BaseDAO {
 
   public async evictOverLimit(maxNodes: number): Promise<void> {
     let count: number;
-          const row = await this.first<CountRow>(COUNT_ALL_SQL);
-      count = row?.count ?? 0;
+    const row = await this.first<CountRow>(COUNT_ALL_SQL);
+    count = row?.count ?? 0;
     if (count <= maxNodes) return;
     await this.run(EVICT_OLDEST_ANCHORS_SQL, [count - maxNodes]);
   }
@@ -116,5 +125,13 @@ class NodeDAO extends BaseDAO {
 
 export { NodeDAO };
 
-
-export {type CountAnchorsOptions, type CountRow, type ListAnchorsOptions, type ListSeedsOptions, type RegisterAnchorInput, type SeedRow, type StableBaseRow, type StatsSummaryRow} from './NodeMapper';
+export {
+  type CountAnchorsOptions,
+  type CountRow,
+  type ListAnchorsOptions,
+  type ListSeedsOptions,
+  type RegisterAnchorInput,
+  type SeedRow,
+  type StableBaseRow,
+  type StatsSummaryRow,
+} from './NodeMapper';

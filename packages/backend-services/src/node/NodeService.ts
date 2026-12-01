@@ -1,12 +1,7 @@
 import { CrlDAO, NodeDAO, VNodeDAO } from '@chord-dht-tracker/backend-data/dao';
 import type { D1Queryable } from '@rexezuge/d1';
 import { AppConfiguration } from '@chord-dht-tracker/backend-runtime/config';
-import type {
-  HeartbeatBody,
-  NodeInfo,
-  PublicTrackerNodeRecord,
-  TrackerNodeRecord,
-} from '@chord-dht-tracker/shared';
+import type { HeartbeatBody, NodeInfo, PublicTrackerNodeRecord, TrackerNodeRecord } from '@chord-dht-tracker/shared';
 import type { CertService } from '../auth/CertService';
 import type { VNodeService } from '../vnode/VNodeService';
 import { NodeHeartbeat } from './NodeHeartbeat';
@@ -84,16 +79,8 @@ class NodeService {
 }
 
 export { NodeService };
-export type {
-  
-  
-  
-  NodeServiceDeps,
-  
-  
-  
-};
+export type { NodeServiceDeps };
 
-export {type HeartbeatCrl, type HeartbeatResult} from './NodeHeartbeat';
-export {type ListNodesOptions, type ListNodesResult, type SeedOptions} from './NodeQuery';
-export {type RegisterNodeInput, type RegisterNodeResult} from './NodeRegistration';
+export { type HeartbeatCrl, type HeartbeatResult } from './NodeHeartbeat';
+export { type ListNodesOptions, type ListNodesResult, type SeedOptions } from './NodeQuery';
+export { type RegisterNodeInput, type RegisterNodeResult } from './NodeRegistration';

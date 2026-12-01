@@ -13,22 +13,14 @@ describe('getCleanupAfterHours', () => {
   it('defaults to 24 when unset or invalid', () => {
     const db = createD1();
     expect(AppConfiguration.fromEnv(createEnv(db)).getCleanupAfterHours()).toBe(24);
-    expect(
-      AppConfiguration.fromEnv(createEnv(db, true, null, { STALE_CLEANUP_AFTER_HOURS: 'abc' })).getCleanupAfterHours(),
-    ).toBe(24);
-    expect(
-      AppConfiguration.fromEnv(createEnv(db, true, null, { STALE_CLEANUP_AFTER_HOURS: '0' })).getCleanupAfterHours(),
-    ).toBe(24);
-    expect(
-      AppConfiguration.fromEnv(createEnv(db, true, null, { STALE_CLEANUP_AFTER_HOURS: '-5' })).getCleanupAfterHours(),
-    ).toBe(24);
+    expect(AppConfiguration.fromEnv(createEnv(db, true, null, { STALE_CLEANUP_AFTER_HOURS: 'abc' })).getCleanupAfterHours()).toBe(24);
+    expect(AppConfiguration.fromEnv(createEnv(db, true, null, { STALE_CLEANUP_AFTER_HOURS: '0' })).getCleanupAfterHours()).toBe(24);
+    expect(AppConfiguration.fromEnv(createEnv(db, true, null, { STALE_CLEANUP_AFTER_HOURS: '-5' })).getCleanupAfterHours()).toBe(24);
   });
 
   it('returns the configured positive value', () => {
     const db = createD1();
-    expect(
-      AppConfiguration.fromEnv(createEnv(db, true, null, { STALE_CLEANUP_AFTER_HOURS: '48' })).getCleanupAfterHours(),
-    ).toBe(48);
+    expect(AppConfiguration.fromEnv(createEnv(db, true, null, { STALE_CLEANUP_AFTER_HOURS: '48' })).getCleanupAfterHours()).toBe(48);
   });
 });
 
@@ -36,12 +28,7 @@ describe('MaintenanceService.runCleanup', () => {
   const nowMs = new Date('2026-09-14T12:00:00.000Z').getTime();
 
   it('deletes stale vnodes/anchors with matching cutoffs and recounts vnode_count', async () => {
-    const db = createD1(
-      createStmt({ changes: 3 }),
-      createStmt({ changes: 2 }),
-      createStmt({ changes: 1 }),
-      createStmt({ changes: 5 }),
-    );
+    const db = createD1(createStmt({ changes: 3 }), createStmt({ changes: 2 }), createStmt({ changes: 1 }), createStmt({ changes: 5 }));
 
     const service = new MaintenanceService(createEnv(db) as unknown as ServiceEnv);
     const summary = await service.runCleanup(nowMs, 24);

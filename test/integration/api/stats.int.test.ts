@@ -80,9 +80,7 @@ describe('GET /tracker/stats', () => {
   it('counts stale anchors and vnode aggregates', async () => {
     const staleIso = new Date(Date.now() - 3600 * 1000).toISOString();
     const staleUnix = Math.floor(Date.now() / 1000) - 3600;
-    await testEnv.DB.prepare('UPDATE nodes SET last_seen = ? WHERE node_id = ?')
-      .bind(staleIso, second.node_id)
-      .run();
+    await testEnv.DB.prepare('UPDATE nodes SET last_seen = ? WHERE node_id = ?').bind(staleIso, second.node_id).run();
     await testEnv.DB.prepare(
       'INSERT INTO vnodes (vnode_id, anchor_id, vnode_index, proof_json, status, last_seen, joined_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
     )

@@ -44,25 +44,35 @@ export function RingVisualization({ nodes, selectedNodeId, onNodeSelect, isAdmin
   }
 
   if (nodes.length === 0) {
-    return (
-      <div className="flex items-center justify-center h-64 text-gray-500 text-sm">
-        No nodes registered
-      </div>
-    );
+    return <div className="flex items-center justify-center h-64 text-gray-500 text-sm">No nodes registered</div>;
   }
 
   return (
     <div className="relative select-none">
       <RingCanvas
-        nodes={nodes} selectedNodeId={selectedNodeId} onNodeSelect={onNodeSelect}
-        isAdmin={isAdmin} staleCutoff={staleCutoff} data={data}
-        viewport={vp.viewport} svgRef={vp.svgRef} isDragging={vp.isDragging} draggedRef={vp.draggedRef}
-        onMouseDown={vp.handleMouseDown} onMouseMove={vp.handleMouseMove}
-        onMouseUp={vp.handleMouseUp} onMouseLeave={handleMouseLeave}
-        hoveredNodeId={hoveredNodeId} hoveredVnodeId={hoveredVnodeId}
-        onNodeEnter={handleNodeEnter} onNodeLeave={handleNodeLeave} onVnodeChange={handleVnodeChange}
-        visibleLayers={visibleLayers} onToggleLayer={toggleLayer}
-        onZoomBy={vp.zoomBy} onResetViewport={vp.resetViewport}
+        nodes={nodes}
+        selectedNodeId={selectedNodeId}
+        onNodeSelect={onNodeSelect}
+        isAdmin={isAdmin}
+        staleCutoff={staleCutoff}
+        data={data}
+        viewport={vp.viewport}
+        svgRef={vp.svgRef}
+        isDragging={vp.isDragging}
+        draggedRef={vp.draggedRef}
+        onMouseDown={vp.handleMouseDown}
+        onMouseMove={vp.handleMouseMove}
+        onMouseUp={vp.handleMouseUp}
+        onMouseLeave={handleMouseLeave}
+        hoveredNodeId={hoveredNodeId}
+        hoveredVnodeId={hoveredVnodeId}
+        onNodeEnter={handleNodeEnter}
+        onNodeLeave={handleNodeLeave}
+        onVnodeChange={handleVnodeChange}
+        visibleLayers={visibleLayers}
+        onToggleLayer={toggleLayer}
+        onZoomBy={vp.zoomBy}
+        onResetViewport={vp.resetViewport}
       />
       <RingNodeTooltip node={tooltip ? tooltip.node : null} isAdmin={isAdmin} staleCutoff={staleCutoff} />
       <RingVNodeTooltip state={vnodeTooltip} />

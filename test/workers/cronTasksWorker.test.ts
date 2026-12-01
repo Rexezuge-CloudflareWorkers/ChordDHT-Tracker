@@ -89,7 +89,12 @@ describe('CronTasksWorker run guard', () => {
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toEqual({ status: 'completed' });
     expect(handle).toHaveBeenCalledTimes(2);
-    expect(warn.mock.calls.flat().filter((arg) => typeof arg === 'string').join(' ')).toContain('Expiring a cron run');
+    expect(
+      warn.mock.calls
+        .flat()
+        .filter((arg) => typeof arg === 'string')
+        .join(' '),
+    ).toContain('Expiring a cron run');
 
     // The replacement released the guard on settle; the wedged run, which still
     // has not settled, does not hold it either.

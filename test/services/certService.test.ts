@@ -142,10 +142,7 @@ describe('CertService certificate verification', () => {
       service.verifyCertificate(await signedCert(service, keypair.privateKey, { version: 2 }), keypair.publicKey),
     ).rejects.toThrow(/unsupported certificate version/);
     await expect(
-      service.verifyCertificate(
-        await signedCert(service, keypair.privateKey, { node_id: 'ZZZ' }),
-        keypair.publicKey,
-      ),
+      service.verifyCertificate(await signedCert(service, keypair.privateKey, { node_id: 'ZZZ' }), keypair.publicKey),
     ).rejects.toThrow(/40 lowercase hex/);
     await expect(
       service.verifyCertificate(await signedCert(service, keypair.privateKey, { public_key: 'AAA' }), keypair.publicKey),
@@ -168,9 +165,7 @@ describe('CertService certificate verification', () => {
     mismatched.node_id = 'c'.repeat(40);
     // Re-sign so the failure is the binding check, not the signature.
     const reMsg = `chord-cert-v1\nnode_id=${mismatched.node_id}\nuri=${mismatched.uri}\npublic_key=${mismatched.public_key}\nissued_at=${mismatched.issued_at}\nexpires_at=${mismatched.expires_at}`;
-    mismatched.signature = b64url(
-      new Uint8Array(await crypto.subtle.sign({ name: 'Ed25519' }, keypair.privateKey, encoder.encode(reMsg))),
-    );
+    mismatched.signature = b64url(new Uint8Array(await crypto.subtle.sign({ name: 'Ed25519' }, keypair.privateKey, encoder.encode(reMsg))));
     await expect(service.verifyCertificate(mismatched, keypair.publicKey)).rejects.toThrow(/does not match sha1/);
 
     const wrongKey = await signedCert(service, other.keypair.privateKey);

@@ -113,10 +113,7 @@ async function applyMigrations(db: D1Database): Promise<void> {
   const combined = getCombinedMigrationSql();
   const expected = fingerprint(combined);
   try {
-    const marker = await db
-      .prepare('SELECT value FROM tracker_meta WHERE key = ?')
-      .bind(MARKER_KEY)
-      .first<{ value: string }>();
+    const marker = await db.prepare('SELECT value FROM tracker_meta WHERE key = ?').bind(MARKER_KEY).first<{ value: string }>();
     if (marker?.value === expected) return;
   } catch {
     // tracker_meta does not exist yet — migrate from scratch below.
