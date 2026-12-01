@@ -304,6 +304,9 @@ importers:
       '@chord-dht-tracker/shared':
         specifier: workspace:*
         version: link:../shared
+      '@rexezuge/d1':
+        specifier: 'catalog:'
+        version: 1.23.0
       '@rexezuge/errors':
         specifier: 'catalog:'
         version: 1.23.0

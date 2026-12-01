@@ -1,5 +1,3 @@
-import { DatabaseError } from '@rexezuge/errors';
-import { isD1ErrorRetryable } from '../utils';
 
 interface CountRow {
   count: number;
@@ -62,12 +60,6 @@ interface RegisterAnchorInput {
   region: string | null;
 }
 
-function toDatabaseError(error: unknown, context: string): DatabaseError {
-  if (error instanceof DatabaseError) return error;
-  const message = error instanceof Error ? error.message : String(error);
-  return new DatabaseError(`Failed to ${context}: ${message}`, isD1ErrorRetryable(message));
-}
-
 function mapRegionRows(rows: Array<{ region: string; count: number }>): Record<string, number> {
   const regions: Record<string, number> = {};
   for (const row of rows) {
@@ -76,7 +68,7 @@ function mapRegionRows(rows: Array<{ region: string; count: number }>): Record<s
   return regions;
 }
 
-export { mapRegionRows, toDatabaseError };
+export { mapRegionRows };
 export type {
   CountAnchorsOptions,
   CountRow,

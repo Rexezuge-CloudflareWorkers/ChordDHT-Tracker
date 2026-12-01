@@ -6,7 +6,7 @@ import {
   DURABLE_OBJECT_NAMESPACE_GLOBAL,
 } from '@chord-dht-tracker/backend-runtime/constants/do/Hostnames';
 import { AppConfiguration } from '@chord-dht-tracker/backend-runtime/config';
-import { createD1SessionEnv } from '@chord-dht-tracker/backend-data/utils';
+import { openSession, readBookmark, withBookmark } from '@rexezuge/d1';
 import {
   HealthGetRoute,
   StatsGetRoute,
@@ -25,8 +25,6 @@ import {
   StableBaseGetRoute,
 } from '@/endpoints';
 import { SPA_HTML } from '@/generated/spa-shell';
-
-const D1_BOOKMARK_HEADER: string = 'x-d1-bookmark';
 
 type AppRouter = HonoOpenAPIRouterType<{
   Bindings: Env;
@@ -77,15 +75,9 @@ class ChordDHTTrackerWorker extends AbstractEntrypointWorker {
       return this.app.fetch(request, env, ctx);
     }
 
-    const incomingBookmark: string | undefined = request.headers.get(D1_BOOKMARK_HEADER)?.trim() || undefined;
-    const sessionEnv = createD1SessionEnv(env, incomingBookmark || 'first-primary');
-    const response: Response = await this.app.fetch(request, sessionEnv, ctx);
-    const bookmark: D1SessionBookmark | null = sessionEnv.DB.getBookmark();
-    if (bookmark) {
-      response.headers.set(D1_BOOKMARK_HEADER, bookmark);
-    }
-    response.headers.set('Access-Control-Expose-Headers', D1_BOOKMARK_HEADER);
-    return response;
+    const session = openSession(env.DB, readBookmark(request));
+    const response: Response = await this.app.fetch(request, { ...env, DB: session }, ctx);
+    return withBookmark(response, session);
   }
 
   // eslint-disable-next-line @typescript-eslint/require-await

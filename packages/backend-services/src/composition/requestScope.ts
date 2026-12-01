@@ -1,6 +1,6 @@
 import { CryptoService } from '@chord-dht-tracker/backend-data/crypto';
 import { CrlDAO, NodeDAO, TrackerMetaDAO, VNodeDAO } from '@chord-dht-tracker/backend-data/dao';
-import type { D1Queryable } from '@chord-dht-tracker/backend-data/utils';
+import type { D1Queryable } from '@rexezuge/d1';
 import { AppConfiguration } from '@chord-dht-tracker/backend-runtime/config';
 import type { ServiceEnv } from '@chord-dht-tracker/backend-runtime/config';
 import { Container } from '@chord-dht-tracker/backend-runtime/di';

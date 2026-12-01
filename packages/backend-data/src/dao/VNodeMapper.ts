@@ -1,6 +1,4 @@
-import { DatabaseError } from '@rexezuge/errors';
 import type { TrackerNodeRecord } from '@chord-dht-tracker/shared';
-import { isD1ErrorRetryable } from '../utils';
 
 interface UpsertVNodeInput {
   vnodeId: string;
@@ -99,11 +97,5 @@ function logicalVNodeFromRow(row: LogicalVNodeRow): TrackerNodeRecord {
   });
 }
 
-function toDatabaseError(error: unknown, context: string): DatabaseError {
-  if (error instanceof DatabaseError) return error;
-  const message = error instanceof Error ? error.message : String(error);
-  return new DatabaseError(`Failed to ${context}: ${message}`, isD1ErrorRetryable(message));
-}
-
-export { logicalVNodeFromRow, parseNodeJsonColumns, toDatabaseError };
+export { logicalVNodeFromRow, parseNodeJsonColumns };
 export type { LogicalVNodeRow, UpsertVNodeInput, VNodeBatchedHeartbeatResult };
