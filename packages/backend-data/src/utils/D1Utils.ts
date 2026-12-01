@@ -1,4 +1,4 @@
-import { DatabaseError } from '@chord-dht-tracker/backend-errors';
+import { DatabaseError } from '@rexezuge/errors';
 import { isD1ErrorRetryable } from './D1ErrorClassifier';
 
 const DEFAULT_MAX_RETRIES = 3;

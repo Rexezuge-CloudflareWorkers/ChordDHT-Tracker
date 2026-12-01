@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { NodeDAO, VNodeDAO } from '@chord-dht-tracker/backend-data/dao';
-import { BadRequestError, NotFoundError } from '@chord-dht-tracker/backend-errors';
+import { BadRequestError, NotFoundError } from '@rexezuge/errors';
 import { AppConfiguration } from '@chord-dht-tracker/backend-runtime/config';
 import type { CertService } from '@chord-dht-tracker/backend-services/auth';
 import { NodeService } from '@chord-dht-tracker/backend-services/node';

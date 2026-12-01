@@ -1,4 +1,4 @@
-import { BadRequestError, RateLimitedError } from '@chord-dht-tracker/backend-errors';
+import { BadRequestError, RateLimitedError } from '@rexezuge/errors';
 import { createRequestScope, Tokens } from '@chord-dht-tracker/backend-services/composition';
 import type { HeartbeatResult } from '@chord-dht-tracker/backend-services/node';
 import type { HeartbeatBody } from '@chord-dht-tracker/shared';

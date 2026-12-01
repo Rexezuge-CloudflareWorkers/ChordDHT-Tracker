@@ -16,8 +16,6 @@
     "paths": {
       "@chord-dht-tracker/backend-data": ["./src"],
       "@chord-dht-tracker/backend-data/*": ["./src/*"],
-      "@chord-dht-tracker/backend-errors": ["../backend-errors/src"],
-      "@chord-dht-tracker/backend-errors/*": ["../backend-errors/src/*"],
       "@chord-dht-tracker/shared": ["../shared/src"],
       "@chord-dht-tracker/shared/*": ["../shared/src/*"]
     }

@@ -68,6 +68,7 @@ describe('IBaseRoute response mapping', () => {
     );
     expect(res.status).toBe(500);
     const body = (await res.json()) as { Exception: { Type: string } };
-    expect(body.Exception.Type).toBe('InternalServerError');
+    // The kit's wire type for an untyped throw (INTERNAL_ERROR_TYPE); the old local package said 'InternalServerError'.
+    expect(body.Exception.Type).toBe('InternalError');
   });
 });

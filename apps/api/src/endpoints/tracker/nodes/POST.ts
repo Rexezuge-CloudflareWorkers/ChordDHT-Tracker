@@ -1,4 +1,4 @@
-import { BadRequestError, ConflictError, RateLimitedError } from '@chord-dht-tracker/backend-errors';
+import { BadRequestError, ConflictError, RateLimitedError } from '@rexezuge/errors';
 import { createRequestScope, Tokens } from '@chord-dht-tracker/backend-services/composition';
 import type { RegisterNodeResult } from '@chord-dht-tracker/backend-services/node';
 import { IBaseRoute } from '@/endpoints/IBaseRoute';
@@ -35,7 +35,7 @@ class NodesPostRoute extends IBaseRoute<NodesPostRequest, NodesPostResponse, Nod
       return await nodeService.registerAnchorOrVnode(request);
     } catch (error: unknown) {
       if (error instanceof BadRequestError) {
-        const message = error.getErrorMessage();
+        const message = error.message;
         if (message.startsWith('ID_COLLISION:')) {
           throw new ConflictError(message.replace(/^ID_COLLISION:\s*/, ''));
         }

@@ -1,4 +1,4 @@
-import { UnauthorizedError } from '@chord-dht-tracker/backend-errors';
+import { UnauthorizedError } from '@rexezuge/errors';
 import { AuthService } from '@chord-dht-tracker/backend-services/auth';
 import type { ServiceEnv } from '@chord-dht-tracker/backend-runtime/config';
 import type { Context, Next } from 'hono';

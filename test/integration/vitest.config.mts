@@ -7,7 +7,6 @@ import { resolve } from 'node:path';
 const apiSrcPath = fileURLToPath(new URL('../../apps/api/src', import.meta.url));
 const backgroundSrcPath = fileURLToPath(new URL('../../apps/background/src', import.meta.url));
 const backendDataSrcPath = fileURLToPath(new URL('../../packages/backend-data/src', import.meta.url));
-const backendErrorsSrcPath = fileURLToPath(new URL('../../packages/backend-errors/src', import.meta.url));
 const backendRuntimeSrcPath = fileURLToPath(new URL('../../packages/backend-runtime/src', import.meta.url));
 const backendServicesSrcPath = fileURLToPath(new URL('../../packages/backend-services/src', import.meta.url));
 const sharedSrcPath = fileURLToPath(new URL('../../packages/shared/src', import.meta.url));
@@ -68,7 +67,6 @@ export default defineConfig({
     alias: [
       { find: '@chord-dht-tracker/background', replacement: backgroundSrcPath },
       { find: '@chord-dht-tracker/backend-data', replacement: backendDataSrcPath },
-      { find: '@chord-dht-tracker/backend-errors', replacement: backendErrorsSrcPath },
       { find: '@chord-dht-tracker/backend-runtime', replacement: backendRuntimeSrcPath },
       { find: '@chord-dht-tracker/backend-services', replacement: backendServicesSrcPath },
       { find: '@chord-dht-tracker/shared', replacement: sharedSrcPath },

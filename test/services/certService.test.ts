@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { BadRequestError } from '@chord-dht-tracker/backend-errors';
+import { BadRequestError } from '@rexezuge/errors';
 import type { ServiceEnv } from '@chord-dht-tracker/backend-runtime/config';
 import { CertService } from '@chord-dht-tracker/backend-services/auth';
 

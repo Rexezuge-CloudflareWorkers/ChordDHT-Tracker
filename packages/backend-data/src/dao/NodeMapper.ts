@@ -1,4 +1,4 @@
-import { DatabaseError } from '@chord-dht-tracker/backend-errors';
+import { DatabaseError } from '@rexezuge/errors';
 import { isD1ErrorRetryable } from '../utils';
 
 interface CountRow {

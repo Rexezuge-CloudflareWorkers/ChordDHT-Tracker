@@ -28,7 +28,6 @@
   },
   "dependencies": {
     "@chord-dht-tracker/backend-data": "workspace:*",
-    "@chord-dht-tracker/backend-errors": "workspace:*",
     "@chord-dht-tracker/backend-runtime": "workspace:*",
     "@chord-dht-tracker/shared": "workspace:*",
     "@rexezuge/errors": "catalog:",

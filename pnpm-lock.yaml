@@ -134,9 +134,6 @@ importers:
       '@chord-dht-tracker/backend-data':
         specifier: workspace:*
         version: link:../../packages/backend-data
-      '@chord-dht-tracker/backend-errors':
-        specifier: workspace:*
-        version: link:../../packages/backend-errors
       '@chord-dht-tracker/backend-runtime':
         specifier: workspace:*
         version: link:../../packages/backend-runtime
@@ -180,9 +177,6 @@ importers:
 
   apps/background:
     dependencies:
-      '@chord-dht-tracker/backend-errors':
-        specifier: workspace:*
-        version: link:../../packages/backend-errors
       '@chord-dht-tracker/backend-runtime':
         specifier: workspace:*
         version: link:../../packages/backend-runtime
@@ -266,9 +260,6 @@ importers:
 
   packages/backend-data:
     dependencies:
-      '@chord-dht-tracker/backend-errors':
-        specifier: workspace:*
-        version: link:../backend-errors
       '@chord-dht-tracker/shared':
         specifier: workspace:*
         version: link:../shared
@@ -278,19 +269,6 @@ importers:
       '@rexezuge/errors':
         specifier: 'catalog:'
         version: 1.23.0
-    devDependencies:
-      '@types/node':
-        specifier: 26.6.6
-        version: 26.6.6
-      typescript:
-        specifier: 6.0.3
-        version: 6.0.3
-
-  packages/backend-errors:
-    dependencies:
-      hono:
-        specifier: 4.13.21
-        version: 4.13.21
     devDependencies:
       '@types/node':
         specifier: 26.6.6
@@ -320,9 +298,6 @@ importers:
       '@chord-dht-tracker/backend-data':
         specifier: workspace:*
         version: link:../backend-data
-      '@chord-dht-tracker/backend-errors':
-        specifier: workspace:*
-        version: link:../backend-errors
       '@chord-dht-tracker/backend-runtime':
         specifier: workspace:*
         version: link:../backend-runtime

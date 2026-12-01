@@ -7,8 +7,6 @@
       "@chord-dht-tracker/background/*": ["./src/*"],
       "@chord-dht-tracker/backend-data": ["../../packages/backend-data/src"],
       "@chord-dht-tracker/backend-data/*": ["../../packages/backend-data/src/*"],
-      "@chord-dht-tracker/backend-errors": ["../../packages/backend-errors/src"],
-      "@chord-dht-tracker/backend-errors/*": ["../../packages/backend-errors/src/*"],
       "@chord-dht-tracker/backend-runtime": ["../../packages/backend-runtime/src"],
       "@chord-dht-tracker/backend-runtime/*": ["../../packages/backend-runtime/src/*"],
       "@chord-dht-tracker/backend-services": ["../../packages/backend-services/src"],

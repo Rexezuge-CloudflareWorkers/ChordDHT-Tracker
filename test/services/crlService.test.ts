@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CrlDAO } from '@chord-dht-tracker/backend-data/dao';
-import { BadRequestError, InternalServerError, NotFoundError } from '@chord-dht-tracker/backend-errors';
+import { BadRequestError, InternalServerError, NotFoundError } from '@rexezuge/errors';
 import type { ServiceEnv } from '@chord-dht-tracker/backend-runtime/config';
 import type { CertService } from '@chord-dht-tracker/backend-services/auth';
 import { CrlService } from '@chord-dht-tracker/backend-services/crl';

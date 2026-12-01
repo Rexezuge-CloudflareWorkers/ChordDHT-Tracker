@@ -1,4 +1,4 @@
-import { DatabaseError } from '@chord-dht-tracker/backend-errors';
+import { DatabaseError } from '@rexezuge/errors';
 import type { TrackerNodeRecord } from '@chord-dht-tracker/shared';
 import { isD1ErrorRetryable } from '../utils';
 

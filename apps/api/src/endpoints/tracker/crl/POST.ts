@@ -1,4 +1,4 @@
-import { BadRequestError, ConflictError, InternalServerError, ServiceUnavailableError } from '@chord-dht-tracker/backend-errors';
+import { BadRequestError, ConflictError, InternalServerError, ServiceUnavailableError } from '@rexezuge/errors';
 import { createRequestScope, Tokens } from '@chord-dht-tracker/backend-services/composition';
 import type { CrlUploadResult } from '@chord-dht-tracker/backend-services/crl';
 import { IBaseRoute } from '@/endpoints/IBaseRoute';
@@ -24,11 +24,11 @@ class CRLPostRoute extends IBaseRoute<CRLPostRequest, CRLPostResponse, CRLPostEn
     try {
       return await scope.get(Tokens.CrlService).upload(request);
     } catch (error: unknown) {
-      if (error instanceof InternalServerError && error.getErrorMessage().includes('CA public key not configured')) {
+      if (error instanceof InternalServerError && error.message.includes('CA public key not configured')) {
         throw new ServiceUnavailableError('CA public key not configured');
       }
       if (error instanceof BadRequestError) {
-        const message = error.getErrorMessage();
+        const message = error.message;
         if (message.startsWith('VERSION_CONFLICT:')) {
           throw new ConflictError(message.replace(/^VERSION_CONFLICT:\s*/, ''));
         }

@@ -19,7 +19,6 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@chord-dht-tracker/backend-errors": "workspace:*",
     "@chord-dht-tracker/shared": "workspace:*",
     "@rexezuge/d1": "catalog:",
     "@rexezuge/errors": "catalog:"

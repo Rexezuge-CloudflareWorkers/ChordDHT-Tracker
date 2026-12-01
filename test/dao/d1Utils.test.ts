@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { DatabaseError } from '@chord-dht-tracker/backend-errors';
+import { DatabaseError } from '@rexezuge/errors';
 import { assertD1Success, executeD1WithRetry } from '@chord-dht-tracker/backend-data/utils';
 
 describe('assertD1Success', () => {

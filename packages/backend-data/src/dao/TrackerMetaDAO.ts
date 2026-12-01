@@ -1,4 +1,4 @@
-import { DatabaseError } from '@chord-dht-tracker/backend-errors';
+import { DatabaseError } from '@rexezuge/errors';
 import { executeD1WithRetry, isD1ErrorRetryable } from '../utils';
 import { BaseDAO } from './BaseDAO';
 

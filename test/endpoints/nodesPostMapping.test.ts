@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { Hono } from 'hono';
-import { BadRequestError } from '@chord-dht-tracker/backend-errors';
+import { BadRequestError } from '@rexezuge/errors';
 import { NodesPostRoute } from '@/endpoints/tracker/nodes/POST';
 
 const { registerAnchorOrVnode } = vi.hoisted(() => ({ registerAnchorOrVnode: vi.fn() }));

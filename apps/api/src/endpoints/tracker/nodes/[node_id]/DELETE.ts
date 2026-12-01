@@ -1,4 +1,4 @@
-import { BadRequestError } from '@chord-dht-tracker/backend-errors';
+import { BadRequestError } from '@rexezuge/errors';
 import { createRequestScope, Tokens } from '@chord-dht-tracker/backend-services/composition';
 import { IBaseRoute } from '@/endpoints/IBaseRoute';
 import type { IRequest, IResponse, RouteContext, TrackerEnv } from '@/endpoints/IBaseRoute';

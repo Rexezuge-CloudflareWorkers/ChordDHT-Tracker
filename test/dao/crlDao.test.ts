@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { CrlDAO } from '@chord-dht-tracker/backend-data/dao';
-import { DatabaseError } from '@chord-dht-tracker/backend-errors';
+import { DatabaseError } from '@rexezuge/errors';
 import { createD1 } from '../mocks/d1';
 import { okStmt } from './helpers';
 

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CryptoService } from '@chord-dht-tracker/backend-data/crypto';
 import type { VNodeDAO } from '@chord-dht-tracker/backend-data/dao';
-import { BadRequestError } from '@chord-dht-tracker/backend-errors';
+import { BadRequestError } from '@rexezuge/errors';
 import { AppConfiguration } from '@chord-dht-tracker/backend-runtime/config';
 import type { ServiceEnv } from '@chord-dht-tracker/backend-runtime/config';
 import { VNodeService } from '@chord-dht-tracker/backend-services/vnode';

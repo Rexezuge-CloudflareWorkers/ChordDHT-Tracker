@@ -1,7 +1,7 @@
 import { OpenAPIRoute } from 'chanfana';
 import { Context } from 'hono';
-import type { StatusCode } from 'hono/utils/http-status';
-import { BadRequestError, DefaultInternalServerError, ServiceError } from '@chord-dht-tracker/backend-errors';
+import type { ContentfulStatusCode, StatusCode } from 'hono/utils/http-status';
+import { BadRequestError, ServiceError } from '@rexezuge/errors';
 import { validateRequestInput } from '@chord-dht-tracker/shared/schema';
 
 abstract class IBaseRoute<TRequest extends IRequest, TResponse extends IResponse, TEnv extends IEnv> extends OpenAPIRoute {
@@ -73,27 +73,16 @@ abstract class IBaseRoute<TRequest extends IRequest, TResponse extends IResponse
   }
 
   protected toErrorResponse(error: unknown, c: RouteContext<TEnv>) {
-    // Typed service errors (including NotFoundError/DatabaseError and 5xx
-    // domain errors) map to their own status/type/message with the original
-    // cause preserved. Only untyped errors are masked as internal errors.
-    if (error instanceof ServiceError) {
-      if (error.getErrorCode() < 500) {
-        console.warn(`Responding with ${error.getErrorType()}:`, error.stack);
-      } else {
-        console.error(`Responding with ${error.getErrorType()}:`, error);
-      }
-      return c.json({ Exception: { Type: error.getErrorType(), Message: error.getErrorMessage() } }, error.getErrorCode());
+    // Typed service errors map to their own status/type; a 5xx never leaks its
+    // message (the kit substitutes a generic one). Untyped throws become a 500.
+    const normalized: ServiceError = ServiceError.from(error);
+    if (normalized.status < 500) {
+      console.warn(`Responding with ${normalized.type}:`, normalized.stack);
+    } else {
+      console.error(`Responding with ${normalized.type}:`, error);
     }
-    console.error('Caught service error during execution:', error);
-    return c.json(
-      {
-        Exception: {
-          Type: DefaultInternalServerError.getErrorType(),
-          Message: DefaultInternalServerError.getErrorMessage(),
-        },
-      },
-      DefaultInternalServerError.getErrorCode(),
-    );
+    const payload = normalized.toErrorResponse();
+    return c.json(payload.body, payload.status as ContentfulStatusCode);
   }
 }
 
