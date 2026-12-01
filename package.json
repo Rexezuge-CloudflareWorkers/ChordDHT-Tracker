@@ -5,7 +5,7 @@
   "scripts": {
     "postinstall": "rexezuge spa-shell ensure && pnpm run typegen",
     "build": "pnpm -r build",
-    "typecheck": "pnpm -r typecheck && tsc --noEmit -p tsconfig.json",
+    "typecheck": "pnpm -r typecheck && tsc --noEmit -p tsconfig.json && pnpm run typecheck:test",
     "checks": "pnpm run checks:fast && pnpm run test:coverage && pnpm run test:web:coverage && pnpm run test:integration",
     "checks:fast": "pnpm run typecheck && pnpm run lint && pnpm run format:check && pnpm run check:god-files && pnpm run validate:migrations && pnpm run validate:locales && pnpm run verify:spa-shell",
     "test": "vitest run",
@@ -31,7 +31,8 @@
     "migrate:remote": "wrangler d1 migrations apply chord-dht-tracker-db --remote",
     "test:web": "vitest run --config vitest.web.config.mts",
     "test:web:coverage": "vitest run --config vitest.web.config.mts --coverage",
-    "validate:locales": "rexezuge locales validate --base en --call-sites apps/web/src"
+    "validate:locales": "rexezuge locales validate --base en --call-sites apps/web/src",
+    "typecheck:test": "tsc --noEmit -p test/tsconfig.json && tsc --noEmit -p test/integration/tsconfig.json"
   },
   "devDependencies": {
     "@cloudflare/vitest-pool-workers": "0.23.0",
