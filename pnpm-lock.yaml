@@ -28,8 +28,8 @@ catalogs:
       specifier: 1.23.0
       version: 1.23.0
     '@rexezuge/testing':
-      specifier: 1.23.0
-      version: 1.23.0
+      specifier: 2.0.0
+      version: 2.0.0
     '@rexezuge/tooling':
       specifier: 1.23.0
       version: 1.23.0
@@ -67,7 +67,7 @@ importers:
         version: 1.23.0
       '@rexezuge/testing':
         specifier: 'catalog:'
-        version: 1.23.0(chanfana@3.7.0)(hono@4.13.21)(zod@4.6.7)
+        version: 2.0.0(chanfana@3.7.0)(hono@4.13.21)(zod@4.6.7)
       '@rexezuge/tooling':
         specifier: 'catalog:'
         version: 1.23.0(chanfana@3.7.0)(eslint-config-prettier@10.1.8(eslint@10.15.0(jiti@2.7.0)))(eslint-plugin-prettier@5.5.7(eslint-config-prettier@10.1.8(eslint@10.15.0(jiti@2.7.0)))(eslint@10.15.0(jiti@2.7.0))(prettier@3.10.1))(eslint-plugin-regexp@3.3.3(eslint@10.15.0(jiti@2.7.0)))(eslint-plugin-sonarjs@4.2.2(eslint@10.15.0(jiti@2.7.0)))(eslint-plugin-unicorn@78.0.0(eslint@10.15.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.15.0(jiti@2.7.0))(globals@17.14.0)(hono@4.13.21)(jsonc-parser@3.3.1)(prettier@3.10.1)(typescript-eslint@8.72.2(eslint@10.15.0(jiti@2.7.0))(typescript@6.0.3))(typescript@6.0.3)(vitest@4.1.11)(zod@4.6.7)
@@ -1385,14 +1385,39 @@ packages:
       zod:
         optional: true
 
+  '@rexezuge/contracts@2.0.0':
+    resolution: {integrity: sha512-7gBe4CMmbt5BBIaQhk/ZaTCdmBJEAr6IFpIls8YqG+qIWXfLPNeVf6tKA3tB+KjV6HtgYtBV2n949h5RYcFntw==}
+    peerDependencies:
+      zod: ^4.4.3
+    peerDependenciesMeta:
+      zod:
+        optional: true
+
   '@rexezuge/d1@1.23.0':
     resolution: {integrity: sha512-x+6h1L4/j7Z9ASlUpzWR1tQ73G8/986qKs6mRap7IqPNtFAqzvTXKHhV+7KPZMXTZzO2D33ENxUmYIRKIBKrUw==}
 
   '@rexezuge/errors@1.23.0':
     resolution: {integrity: sha512-p5ayLj6YJJvH8CfXc88CvMlVN8M4OKSMx89Jb1VpB57xjRgclxjX/YH/VC22dUzYnKQ3YUhayWMtSupGjp10Fw==}
 
+  '@rexezuge/errors@2.0.0':
+    resolution: {integrity: sha512-JnprCrjzutqe1RqpABvZoyH4mmlcW4X02wbeL0BmGaMJ66irg+lZ7uVqkBJw4G6tUmBbsXWrF3vHYKMSxhG7Aw==}
+
   '@rexezuge/http@1.23.0':
     resolution: {integrity: sha512-Pp8tlOSlNA3RkRA1BAGr95B1Z9duK6TyTHDJr7Tg2hE8ge7JLBnajeddcSE6fdm3Frnqa6HpzOLpYeifxsZowA==}
+    peerDependencies:
+      chanfana: ^3.4.0
+      hono: ^4.13.13
+      zod: ^4.4.3
+    peerDependenciesMeta:
+      chanfana:
+        optional: true
+      hono:
+        optional: true
+      zod:
+        optional: true
+
+  '@rexezuge/http@2.0.0':
+    resolution: {integrity: sha512-t3k89mnkFdx8rD4ppRQz0rQcXVkOUp9/s/JVXE1aA7sFX3yFHBte0AYPYFlWhSDcIVUqS/OiOEGv+YWMMyqQxg==}
     peerDependencies:
       chanfana: ^3.4.0
       hono: ^4.13.13
@@ -1411,11 +1436,20 @@ packages:
   '@rexezuge/runtime@1.23.0':
     resolution: {integrity: sha512-KF8I+pCU7RXOi9hHg92btMwK0hzNm8DU/20h1hifOSygcuzDjzPvLX3OD4SoTH1JrGb8w6UDkICGdU4PLZw4XQ==}
 
+  '@rexezuge/runtime@2.0.0':
+    resolution: {integrity: sha512-CTmyFtuRzCwI3F8NNdxgNEHpn6bQzteIpD2keAxnDAaF8cLmMjVstg0FrVpJ1SY4JuI0snnBmiiD0XqsbvPphg==}
+
   '@rexezuge/shared@1.23.0':
     resolution: {integrity: sha512-/Bx+r7SGQs8Uz7nljZtoCqYQWjbiqvZkD3e3KxtQn6Gg3GWj0K6Uk7gJNXs8pRhBxVdsZmz+n8Yrm7qNKYolHw==}
 
+  '@rexezuge/shared@2.0.0':
+    resolution: {integrity: sha512-gFk2rlSjOWQ4iawny5QzO6rmpGhrx7fZuLvC7ZD2OTP4zLlZ+ENarTlJirP2JTl1Uh8xk+dP/+UcsUiiFQIjDQ==}
+
   '@rexezuge/testing@1.23.0':
     resolution: {integrity: sha512-Ez4YR+kYPL8jO4AWZk8uSTDoRjfMRFZlrx1/sBQ+tTF2IB9w+N9s0v1epoOC0zfSJA8Mb08sNFAjIqbh0XYWcw==}
+
+  '@rexezuge/testing@2.0.0':
+    resolution: {integrity: sha512-xV+PGIbYjWnvo1/yAoyCSxMD0DXZ0nmKGrGRM7HLisqQQbxkYpTMfSHkiqL1csnhflF4HkLNUx9Ofp3t7ygIGw==}
 
   '@rexezuge/tooling@1.23.0':
     resolution: {integrity: sha512-BXd0C3uLKpGTPUm9gYYbp0hhkjul5VBEBtbfPOtcp0fHOiEoSldsMXCEe6t+fmN1M6UQx7Jtr70N9v7aFnoXaQ==}
@@ -3888,6 +3922,10 @@ snapshots:
     optionalDependencies:
       zod: 4.6.7
 
+  '@rexezuge/contracts@2.0.0(zod@4.6.7)':
+    optionalDependencies:
+      zod: 4.6.7
+
   '@rexezuge/d1@1.23.0':
     dependencies:
       '@rexezuge/errors': 1.23.0
@@ -3895,11 +3933,24 @@ snapshots:
 
   '@rexezuge/errors@1.23.0': {}
 
+  '@rexezuge/errors@2.0.0': {}
+
   '@rexezuge/http@1.23.0(chanfana@3.7.0)(hono@4.13.21)(zod@4.6.7)':
     dependencies:
       '@rexezuge/contracts': 1.23.0(zod@4.6.7)
       '@rexezuge/errors': 1.23.0
       '@rexezuge/shared': 1.23.0
+      jose: 6.2.18
+    optionalDependencies:
+      chanfana: 3.7.0
+      hono: 4.13.21
+      zod: 4.6.7
+
+  '@rexezuge/http@2.0.0(chanfana@3.7.0)(hono@4.13.21)(zod@4.6.7)':
+    dependencies:
+      '@rexezuge/contracts': 2.0.0(zod@4.6.7)
+      '@rexezuge/errors': 2.0.0
+      '@rexezuge/shared': 2.0.0
       jose: 6.2.18
     optionalDependencies:
       chanfana: 3.7.0
@@ -3916,13 +3967,29 @@ snapshots:
     dependencies:
       '@rexezuge/shared': 1.23.0
 
+  '@rexezuge/runtime@2.0.0':
+    dependencies:
+      '@rexezuge/shared': 2.0.0
+
   '@rexezuge/shared@1.23.0': {}
+
+  '@rexezuge/shared@2.0.0': {}
 
   '@rexezuge/testing@1.23.0(chanfana@3.7.0)(hono@4.13.21)(zod@4.6.7)':
     dependencies:
       '@rexezuge/http': 1.23.0(chanfana@3.7.0)(hono@4.13.21)(zod@4.6.7)
       '@rexezuge/runtime': 1.23.0
       '@rexezuge/shared': 1.23.0
+    transitivePeerDependencies:
+      - chanfana
+      - hono
+      - zod
+
+  '@rexezuge/testing@2.0.0(chanfana@3.7.0)(hono@4.13.21)(zod@4.6.7)':
+    dependencies:
+      '@rexezuge/http': 2.0.0(chanfana@3.7.0)(hono@4.13.21)(zod@4.6.7)
+      '@rexezuge/runtime': 2.0.0
+      '@rexezuge/shared': 2.0.0
     transitivePeerDependencies:
       - chanfana
       - hono

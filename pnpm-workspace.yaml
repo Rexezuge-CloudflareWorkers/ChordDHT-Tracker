@@ -31,6 +31,6 @@ catalog:
   '@rexezuge/http': 1.23.0
   '@rexezuge/runtime': 1.23.0
   '@rexezuge/shared': 1.23.0
-  '@rexezuge/testing': 1.23.0
+  '@rexezuge/testing': 2.0.0
   '@rexezuge/tooling': 1.23.0
   '@rexezuge/web': 1.23.0
