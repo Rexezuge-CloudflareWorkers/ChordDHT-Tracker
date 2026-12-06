@@ -29,7 +29,7 @@ catalog:
   '@rexezuge/d1': 1.23.0
   '@rexezuge/errors': 1.23.0
   '@rexezuge/http': 1.23.0
-  '@rexezuge/runtime': 1.23.0
+  '@rexezuge/runtime': 2.0.0
   '@rexezuge/shared': 1.23.0
   '@rexezuge/testing': 1.23.0
   '@rexezuge/tooling': 1.23.0

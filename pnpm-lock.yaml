@@ -22,8 +22,8 @@ catalogs:
       specifier: 1.23.0
       version: 1.23.0
     '@rexezuge/runtime':
-      specifier: 1.23.0
-      version: 1.23.0
+      specifier: 2.0.0
+      version: 2.0.0
     '@rexezuge/shared':
       specifier: 1.23.0
       version: 1.23.0
@@ -61,7 +61,7 @@ importers:
         version: 1.23.0(chanfana@3.7.0)(hono@4.13.23)(zod@4.6.7)
       '@rexezuge/runtime':
         specifier: 'catalog:'
-        version: 1.23.0
+        version: 2.0.0
       '@rexezuge/shared':
         specifier: 'catalog:'
         version: 1.23.0
@@ -190,7 +190,7 @@ importers:
         version: 1.23.0(chanfana@3.7.0)(hono@4.13.23)(zod@4.6.7)
       '@rexezuge/runtime':
         specifier: 'catalog:'
-        version: 1.23.0
+        version: 2.0.0
       chanfana:
         specifier: 3.7.0
         version: 3.7.0
@@ -212,7 +212,7 @@ importers:
         version: link:../../packages/backend-services
       '@rexezuge/runtime':
         specifier: 'catalog:'
-        version: 1.23.0
+        version: 2.0.0
     devDependencies:
       typescript:
         specifier: ^6.0.3
@@ -302,7 +302,7 @@ importers:
         version: link:../shared
       '@rexezuge/runtime':
         specifier: 'catalog:'
-        version: 1.23.0
+        version: 2.0.0
     devDependencies:
       '@types/node':
         specifier: 26.6.6
@@ -330,7 +330,7 @@ importers:
         version: 1.23.0
       '@rexezuge/runtime':
         specifier: 'catalog:'
-        version: 1.23.0
+        version: 2.0.0
     devDependencies:
       '@types/node':
         specifier: 26.6.6
@@ -1411,8 +1411,14 @@ packages:
   '@rexezuge/runtime@1.23.0':
     resolution: {integrity: sha512-KF8I+pCU7RXOi9hHg92btMwK0hzNm8DU/20h1hifOSygcuzDjzPvLX3OD4SoTH1JrGb8w6UDkICGdU4PLZw4XQ==}
 
+  '@rexezuge/runtime@2.0.0':
+    resolution: {integrity: sha512-CTmyFtuRzCwI3F8NNdxgNEHpn6bQzteIpD2keAxnDAaF8cLmMjVstg0FrVpJ1SY4JuI0snnBmiiD0XqsbvPphg==}
+
   '@rexezuge/shared@1.23.0':
     resolution: {integrity: sha512-/Bx+r7SGQs8Uz7nljZtoCqYQWjbiqvZkD3e3KxtQn6Gg3GWj0K6Uk7gJNXs8pRhBxVdsZmz+n8Yrm7qNKYolHw==}
+
+  '@rexezuge/shared@2.0.0':
+    resolution: {integrity: sha512-gFk2rlSjOWQ4iawny5QzO6rmpGhrx7fZuLvC7ZD2OTP4zLlZ+ENarTlJirP2JTl1Uh8xk+dP/+UcsUiiFQIjDQ==}
 
   '@rexezuge/testing@1.23.0':
     resolution: {integrity: sha512-Ez4YR+kYPL8jO4AWZk8uSTDoRjfMRFZlrx1/sBQ+tTF2IB9w+N9s0v1epoOC0zfSJA8Mb08sNFAjIqbh0XYWcw==}
@@ -3916,7 +3922,13 @@ snapshots:
     dependencies:
       '@rexezuge/shared': 1.23.0
 
+  '@rexezuge/runtime@2.0.0':
+    dependencies:
+      '@rexezuge/shared': 2.0.0
+
   '@rexezuge/shared@1.23.0': {}
+
+  '@rexezuge/shared@2.0.0': {}
 
   '@rexezuge/testing@1.23.0(chanfana@3.7.0)(hono@4.13.23)(zod@4.6.7)':
     dependencies:
