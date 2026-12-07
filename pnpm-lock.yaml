@@ -13,8 +13,8 @@ catalogs:
       specifier: 1.23.0
       version: 1.23.0
     '@rexezuge/d1':
-      specifier: 1.23.0
-      version: 1.23.0
+      specifier: 2.0.0
+      version: 2.0.0
     '@rexezuge/errors':
       specifier: 1.23.0
       version: 1.23.0
@@ -52,7 +52,7 @@ importers:
         version: 1.23.0(zod@4.6.7)
       '@rexezuge/d1':
         specifier: 'catalog:'
-        version: 1.23.0
+        version: 2.0.0
       '@rexezuge/errors':
         specifier: 'catalog:'
         version: 1.23.0
@@ -283,7 +283,7 @@ importers:
         version: link:../shared
       '@rexezuge/d1':
         specifier: 'catalog:'
-        version: 1.23.0
+        version: 2.0.0
       '@rexezuge/errors':
         specifier: 'catalog:'
         version: 1.23.0
@@ -324,7 +324,7 @@ importers:
         version: link:../shared
       '@rexezuge/d1':
         specifier: 'catalog:'
-        version: 1.23.0
+        version: 2.0.0
       '@rexezuge/errors':
         specifier: 'catalog:'
         version: 1.23.0
@@ -1404,8 +1404,14 @@ packages:
   '@rexezuge/d1@1.23.0':
     resolution: {integrity: sha512-x+6h1L4/j7Z9ASlUpzWR1tQ73G8/986qKs6mRap7IqPNtFAqzvTXKHhV+7KPZMXTZzO2D33ENxUmYIRKIBKrUw==}
 
+  '@rexezuge/d1@2.0.0':
+    resolution: {integrity: sha512-urS6P0KfWfc3noDPhqUyNamgohX9HOEElaXl1eWllmTuP/8wkAVeBbqfCgRVRgTEZ3CI8uM4wNR+ymaK1PjQ8Q==}
+
   '@rexezuge/errors@1.23.0':
     resolution: {integrity: sha512-p5ayLj6YJJvH8CfXc88CvMlVN8M4OKSMx89Jb1VpB57xjRgclxjX/YH/VC22dUzYnKQ3YUhayWMtSupGjp10Fw==}
+
+  '@rexezuge/errors@2.0.0':
+    resolution: {integrity: sha512-JnprCrjzutqe1RqpABvZoyH4mmlcW4X02wbeL0BmGaMJ66irg+lZ7uVqkBJw4G6tUmBbsXWrF3vHYKMSxhG7Aw==}
 
   '@rexezuge/http@1.23.0':
     resolution: {integrity: sha512-Pp8tlOSlNA3RkRA1BAGr95B1Z9duK6TyTHDJr7Tg2hE8ge7JLBnajeddcSE6fdm3Frnqa6HpzOLpYeifxsZowA==}
@@ -1429,6 +1435,9 @@ packages:
 
   '@rexezuge/shared@1.23.0':
     resolution: {integrity: sha512-/Bx+r7SGQs8Uz7nljZtoCqYQWjbiqvZkD3e3KxtQn6Gg3GWj0K6Uk7gJNXs8pRhBxVdsZmz+n8Yrm7qNKYolHw==}
+
+  '@rexezuge/shared@2.0.0':
+    resolution: {integrity: sha512-gFk2rlSjOWQ4iawny5QzO6rmpGhrx7fZuLvC7ZD2OTP4zLlZ+ENarTlJirP2JTl1Uh8xk+dP/+UcsUiiFQIjDQ==}
 
   '@rexezuge/testing@1.23.0':
     resolution: {integrity: sha512-Ez4YR+kYPL8jO4AWZk8uSTDoRjfMRFZlrx1/sBQ+tTF2IB9w+N9s0v1epoOC0zfSJA8Mb08sNFAjIqbh0XYWcw==}
@@ -3933,7 +3942,14 @@ snapshots:
       '@rexezuge/errors': 1.23.0
       '@rexezuge/shared': 1.23.0
 
+  '@rexezuge/d1@2.0.0':
+    dependencies:
+      '@rexezuge/errors': 2.0.0
+      '@rexezuge/shared': 2.0.0
+
   '@rexezuge/errors@1.23.0': {}
+
+  '@rexezuge/errors@2.0.0': {}
 
   '@rexezuge/http@1.23.0(chanfana@3.7.0)(hono@4.13.23)(zod@4.6.7)':
     dependencies:
@@ -3957,6 +3973,8 @@ snapshots:
       '@rexezuge/shared': 1.23.0
 
   '@rexezuge/shared@1.23.0': {}
+
+  '@rexezuge/shared@2.0.0': {}
 
   '@rexezuge/testing@1.23.0(chanfana@3.7.0)(hono@4.13.23)(zod@4.6.7)':
     dependencies:
