@@ -1,4 +1,3 @@
-import React from 'react';
 import type { TrackerNodeRecord } from '../types';
 import { truncateNodeId, formatRelativeTime } from '../utils';
 import { STATUS_COLORS } from '../constants';
