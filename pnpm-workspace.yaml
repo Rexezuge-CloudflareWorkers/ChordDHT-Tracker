@@ -10,27 +10,27 @@ allowBuilds:
 # version is younger than pnpm's default 24-hour cooldown; the exact versions
 # below are exempt until they age out (then these entries can be deleted).
 minimumReleaseAgeExclude:
-  - '@rexezuge/cli@1.23.0'
-  - '@rexezuge/contracts@1.23.0'
-  - '@rexezuge/d1@1.23.0'
-  - '@rexezuge/errors@1.23.0'
-  - '@rexezuge/http@1.23.0'
-  - '@rexezuge/runtime@1.23.0'
-  - '@rexezuge/shared@1.23.0'
-  - '@rexezuge/testing@1.23.0'
-  - '@rexezuge/tooling@1.23.0'
-  - '@rexezuge/web@1.23.0'
-  - '@rexezuge/identity@1.23.0'
-  - '@rexezuge/i18n@1.23.0'
+  - '@rexezuge/cli@2.0.0'
+  - '@rexezuge/contracts@2.0.0'
+  - '@rexezuge/d1@2.0.0'
+  - '@rexezuge/errors@2.0.0'
+  - '@rexezuge/http@2.0.0'
+  - '@rexezuge/runtime@2.0.0'
+  - '@rexezuge/shared@2.0.0'
+  - '@rexezuge/testing@2.0.0'
+  - '@rexezuge/tooling@2.0.0'
+  - '@rexezuge/web@2.0.0'
+  - '@rexezuge/identity@2.0.0'
+  - '@rexezuge/i18n@2.0.0'
 
 catalog:
-  '@rexezuge/cli': 1.23.0
-  '@rexezuge/contracts': 1.23.0
-  '@rexezuge/d1': 1.23.0
-  '@rexezuge/errors': 1.23.0
-  '@rexezuge/http': 1.23.0
-  '@rexezuge/runtime': 1.23.0
-  '@rexezuge/shared': 1.23.0
+  '@rexezuge/cli': 2.0.0
+  '@rexezuge/contracts': 2.0.0
+  '@rexezuge/d1': 2.0.0
+  '@rexezuge/errors': 2.0.0
+  '@rexezuge/http': 2.0.0
+  '@rexezuge/runtime': 2.0.0
+  '@rexezuge/shared': 2.0.0
   '@rexezuge/testing': 2.0.0
-  '@rexezuge/tooling': 1.23.0
-  '@rexezuge/web': 1.23.0
+  '@rexezuge/tooling': 2.0.0
+  '@rexezuge/web': 2.0.0
