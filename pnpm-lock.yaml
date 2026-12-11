@@ -231,10 +231,10 @@ importers:
         version: 2.0.0
       '@rexezuge/web':
         specifier: 'catalog:'
-        version: 2.0.0(i18next@27.2.7(typescript@6.0.3))(lucide-react@1.81.0(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react-i18next@18.0.3(@types/react@19.3.0)(i18next@27.2.7(typescript@6.0.3))(react@19.3.1)(typescript@6.0.3))(react@19.3.1)(zod@4.6.7)
+        version: 2.0.0(i18next@27.2.11(typescript@6.0.3))(lucide-react@1.81.0(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react-i18next@18.0.3(@types/react@19.3.0)(i18next@27.2.11(typescript@6.0.3))(react@19.3.1)(typescript@6.0.3))(react@19.3.1)(zod@4.6.7)
       i18next:
-        specifier: ^27.2.7
-        version: 27.2.7(typescript@6.0.3)
+        specifier: ^27.2.11
+        version: 27.2.11(typescript@6.0.3)
       lucide-react:
         specifier: 1.81.0
         version: 1.81.0(@types/react@19.3.0)(react@19.3.1)
@@ -246,7 +246,7 @@ importers:
         version: 19.3.1(react@19.3.1)
       react-i18next:
         specifier: ^18.0.3
-        version: 18.0.3(@types/react@19.3.0)(i18next@27.2.7(typescript@6.0.3))(react@19.3.1)(typescript@6.0.3)
+        version: 18.0.3(@types/react@19.3.0)(i18next@27.2.11(typescript@6.0.3))(react@19.3.1)(typescript@6.0.3)
       tailwind-merge:
         specifier: 3.7.1
         version: 3.7.1
@@ -2280,8 +2280,8 @@ packages:
   html-parse-stringify@4.0.1:
     resolution: {integrity: sha512-0zHsZJrK7S3K2aucXWL6ycoYJ/iNtIcFHC/nYQgFklPtrv5LpJctIiSCroWZWeuoXvuyFdzp6KzjJQ+OT5MfFw==}
 
-  i18next@27.2.7:
-    resolution: {integrity: sha512-q3XlM8YSo6Nmomd+MQ4JPGJGvhgHwfCRXNeFrM8l0F4TuIuoJBqhCxQrdGDHNMjObRuw5O0ReuU968ZeMVlfnw==}
+  i18next@27.2.11:
+    resolution: {integrity: sha512-eVp93JFGHkDvTGnshSzDC+R3Vj1xx4F1Zj8q18CDbt9jeh/chIpKMTQ9Ho8oQTs0gJfJRkQtySk/eUVD2PsooQ==}
     engines: {node: '>=22'}
     peerDependencies:
       typescript: ^5 || ^6 || ^7
@@ -3989,17 +3989,17 @@ snapshots:
       - hono
       - zod
 
-  '@rexezuge/web@2.0.0(i18next@27.2.7(typescript@6.0.3))(lucide-react@1.81.0(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react-i18next@18.0.3(@types/react@19.3.0)(i18next@27.2.7(typescript@6.0.3))(react@19.3.1)(typescript@6.0.3))(react@19.3.1)(zod@4.6.7)':
+  '@rexezuge/web@2.0.0(i18next@27.2.11(typescript@6.0.3))(lucide-react@1.81.0(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react-i18next@18.0.3(@types/react@19.3.0)(i18next@27.2.11(typescript@6.0.3))(react@19.3.1)(typescript@6.0.3))(react@19.3.1)(zod@4.6.7)':
     dependencies:
       '@rexezuge/contracts': 2.0.0(zod@4.6.7)
       '@rexezuge/errors': 2.0.0
       '@rexezuge/shared': 2.0.0
     optionalDependencies:
-      i18next: 27.2.7(typescript@6.0.3)
+      i18next: 27.2.11(typescript@6.0.3)
       lucide-react: 1.81.0(@types/react@19.3.0)(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
-      react-i18next: 18.0.3(@types/react@19.3.0)(i18next@27.2.7(typescript@6.0.3))(react@19.3.1)(typescript@6.0.3)
+      react-i18next: 18.0.3(@types/react@19.3.0)(i18next@27.2.11(typescript@6.0.3))(react@19.3.1)(typescript@6.0.3)
       zod: 4.6.7
 
   '@rolldown/binding-android-arm-eabi@1.2.19':
@@ -4821,7 +4821,7 @@ snapshots:
 
   html-parse-stringify@4.0.1: {}
 
-  i18next@27.2.7(typescript@6.0.3):
+  i18next@27.2.11(typescript@6.0.3):
     optionalDependencies:
       typescript: 6.0.3
 
@@ -5276,10 +5276,10 @@ snapshots:
       react: 19.3.1
       scheduler: 0.28.0
 
-  react-i18next@18.0.3(@types/react@19.3.0)(i18next@27.2.7(typescript@6.0.3))(react@19.3.1)(typescript@6.0.3):
+  react-i18next@18.0.3(@types/react@19.3.0)(i18next@27.2.11(typescript@6.0.3))(react@19.3.1)(typescript@6.0.3):
     dependencies:
       html-parse-stringify: 4.0.1
-      i18next: 27.2.7(typescript@6.0.3)
+      i18next: 27.2.11(typescript@6.0.3)
       react: 19.3.1
     optionalDependencies:
       '@types/react': 19.3.0
